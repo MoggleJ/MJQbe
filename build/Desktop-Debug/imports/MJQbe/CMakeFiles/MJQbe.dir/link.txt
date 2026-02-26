@@ -1,0 +1,2 @@
+/usr/bin/ar qc libMJQbe.a CMakeFiles/MJQbe.dir/MJQbe_autogen/mocs_compilation.cpp.o CMakeFiles/MJQbe.dir/mjqbe_qmltyperegistrations.cpp.o CMakeFiles/MJQbe.dir/.rcc/qmlcache/MJQbe_Constants_qml.cpp.o CMakeFiles/MJQbe.dir/.rcc/qmlcache/MJQbe_DirectoryFontLoader_qml.cpp.o CMakeFiles/MJQbe.dir/.rcc/qmlcache/MJQbe_EventListModel_qml.cpp.o CMakeFiles/MJQbe.dir/.rcc/qmlcache/MJQbe_EventListSimulator_qml.cpp.o
+/usr/bin/ranlib libMJQbe.a

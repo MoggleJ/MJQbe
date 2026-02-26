@@ -1,0 +1,9 @@
+<RCC>
+  <qresource prefix="/qt/qml/MJQbe/">
+    <file alias="Constants.qml">/home/mogglej/Documents/Projets_persos/MJQbe/MJQbe/imports/MJQbe/Constants.qml</file>
+    <file alias="DirectoryFontLoader.qml">/home/mogglej/Documents/Projets_persos/MJQbe/MJQbe/imports/MJQbe/DirectoryFontLoader.qml</file>
+    <file alias="EventListModel.qml">/home/mogglej/Documents/Projets_persos/MJQbe/MJQbe/imports/MJQbe/EventListModel.qml</file>
+    <file alias="EventListSimulator.qml">/home/mogglej/Documents/Projets_persos/MJQbe/MJQbe/imports/MJQbe/EventListSimulator.qml</file>
+  </qresource>
+</RCC>
+
