@@ -1,0 +1,15 @@
+//! Fonctionnalités intégrées. Une fonctionnalité = un sous-module ici (ou une
+//! crate à part si elle grossit) + son dossier `ui/src/features/<id>/`.
+
+mod about;
+
+pub use about::About;
+
+use crate::feature::{FeatureRegistry, RegistryError};
+
+/// Enregistre toutes les fonctionnalités intégrées. C'est la seule ligne à
+/// ajouter dans le cœur pour une nouvelle fonctionnalité.
+pub fn register_builtin(registry: &mut FeatureRegistry) -> Result<(), RegistryError> {
+    registry.register(About)?;
+    Ok(())
+}

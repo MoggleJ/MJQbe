@@ -1,0 +1,40 @@
+/* Thème par défaut. Les 10 thèmes (issue #10) ne changeront que ces variables. */
+:root {
+  --bg: #0f1220;
+  --surface: #181c2e;
+  --surface-hi: #232842;
+  --text: #eef1ff;
+  --text-dim: #a3a9c7;
+  --accent: #4f7cff;
+  --focus: #8fb0ff;
+  --radius: 14px;
+  --text-scale: 1;
+  font-family: system-ui, 'DejaVu Sans', sans-serif;
+  font-size: calc(18px * var(--text-scale));
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

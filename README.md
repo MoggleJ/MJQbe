@@ -41,9 +41,46 @@ Règle : tout ce qui n'est pas nécessaire tout de suite passe en version 2.
 
 Détails : [docs/architecture.md](docs/architecture.md), [docs/materiel.md](docs/materiel.md), [docs/decisions.md](docs/decisions.md).
 
-## État du dépôt
+## Démarrer en local (Linux)
 
-Aucun code applicatif v1 pour l'instant : seulement la documentation. Le développement suit le workflow Git du projet (branche `dev`, préfixes `feat/`, `fix/`, `test/`, `doc/`, `main` réservée aux releases validées).
+Prérequis : Rust stable (`rustup`), Node.js 22.12 ou plus, et les bibliothèques de Tauri 2.
+
+```bash
+# Debian / Ubuntu
+sudo apt install build-essential curl wget file pkg-config libssl-dev \
+  libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev
+# Fedora : sudo dnf install webkit2gtk4.1-devel openssl-devel curl wget file libxdo-devel libappindicator-gtk3-devel librsvg2-devel && sudo dnf group install c-development
+# Arch   : sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file openssl libappindicator-gtk3 librsvg xdotool
+```
+
+Puis :
+
+```bash
+git clone https://github.com/MoggleJ/MJQbe.git && cd MJQbe
+git switch dev
+npm install          # une seule fois (installe aussi la CLI Tauri)
+npm run dev          # ouvre la fenêtre « MJQbe » (équivaut à cargo tauri dev)
+```
+
+- `MJQ_HAL=mock` (défaut) simule le matériel ; `MJQ_HAL=linux npm run dev` lit les vraies sondes.
+- Si vous avez installé la CLI Rust (`cargo install tauri-cli --version "^2"`), `cargo tauri dev` fonctionne aussi.
+- Vérifications : `cargo test --workspace`, `npm run check`, `npm test`.
+- Au démarrage, MJQbe ne fait aucune requête réseau.
+
+## Organisation du code
+
+| Dossier | Rôle |
+|---|---|
+| `src-tauri/` | Application Tauri : fenêtre, démarrage, câblage |
+| `crates/mjq-core/` | Cœur métier et registre des fonctionnalités |
+| `crates/mjq-api/` | API HTTP `/api/v1` (axum) |
+| `crates/mjq-hal/` | Matériel derrière des traits : `mock` et `linux` |
+| `ui/` | Interface Svelte 5 + TypeScript (Vite) |
+| `ui/src/features/<id>/` | Une fonctionnalité = un dossier |
+
+Ajouter une fonctionnalité sans toucher au cœur : [docs/ajouter-une-fonctionnalite.md](docs/ajouter-une-fonctionnalite.md).
+
+Le développement suit le workflow Git du projet (branche `dev`, préfixes `feat/`, `fix/`, `test/`, `doc/`, `main` réservée aux releases validées).
 
 ---
 
@@ -58,4 +95,6 @@ Aucun code applicatif v1 pour l'instant : seulement la documentation. Le dévelo
 
 **Decisions**: v1 hub is a Raspberry Pi 4 2 GB with a strict memory budget (Pi 5 if it doesn't hold), Raspberry Pi OS Lite 64-bit, **Tauri (Rust core + Svelte UI)** + SQLite, systemd, no Docker. Development happens on Jade's PC for now. The home server (a small PC, later) is optional and the hub never depends on it. Mockup: https://claude.ai/artifact/2Mohe2Gj1tAJm8weDAiqWM
 
-**Repo status**: no v1 application code yet, documentation only. Work goes to `dev` through `feat/`, `fix/`, `test/`, `doc/` branches; `main` only receives validated releases. See `docs/` for architecture, hardware and decisions.
+**Run locally (Linux)**: install Rust, Node 22.12+ and the Tauri 2 system libraries (commands above), then `npm install` and `npm run dev` on the `dev` branch. `MJQ_HAL=mock` (default) simulates hardware. Each feature is a self-contained module: see `docs/ajouter-une-fonctionnalite.md`.
+
+**Repo status**: M0 foundation (Tauri 2 workspace). Work goes to `dev` through `feat/`, `fix/`, `test/`, `doc/` branches; `main` only receives validated releases. See `docs/` for architecture, hardware and decisions.

@@ -1,0 +1,22 @@
+{
+  "name": "mjqbe",
+  "private": true,
+  "description": "MJQbe : hub TV et bureau (Tauri 2 + Svelte 5)",
+  "license": "MIT",
+  "workspaces": ["ui"],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "ui:dev": "npm run dev -w ui",
+    "ui:build": "npm run build -w ui",
+    "check": "npm run check -w ui",
+    "test": "npm run test -w ui"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}
