@@ -1,56 +1,50 @@
 # Architecture (v1)
 
-> Proposée en décembre 2026. Rien n'est encore codé.
+> Décembre 2026. Rien n'est encore codé. Stack retenue : **Tauri (cœur Rust + UI Svelte)**, hors ligne d'abord.
 
 ## Vue d'ensemble
 
 ```
- TV (HDMI)  ◄── Chromium kiosque (Cage) ◄── UI SvelteKit (build statique)
-                                              │ HTTP/WebSocket local
- Navigateur LAN ─────────────────────────────►│
-                                              ▼
-                                   Backend Node.js (Fastify) + SQLite
-                                   ├── CEC  : libcec / cec-client (TV, PS4)
-                                   ├── IR   : gpio-ir + ir-keytable (récepteur seul)
-                                   ├── Auth : mot de passe + OAuth Google / GitHub
-                                   ├── API Majordome (HTTPS, jeton par client)
-                                   └── Sonde serveur optionnel (mDNS + health check 30 s)
+ TV (HDMI) ◄── Cage (compositeur kiosque) ◄── App Tauri MJQbe
+                                               ├── UI Svelte (MJTV / MJDesktop / admin)
+                                               └── Cœur Rust
+                                                   ├── SQLite (comptes, apps, catégories, réglages, journaux)
+                                                   ├── IR : gpio-ir + ir-keytable (récepteur seul)
+                                                   ├── Lancement d'apps natives et de raccourcis web
+                                                   ├── Serveur HTTP local : admin LAN + API Majordome
+                                                   └── Sonde serveur optionnel (mDNS + health check 30 s)
+ Navigateur LAN ──────────────────────────────────────►┘
 ```
 
-Un seul processus backend, un seul fichier SQLite, lancé par systemd. L'UI est la même application pour l'écran TV, le mode desktop et l'administration depuis le réseau local.
+Une seule application, lancée par systemd, qui sert l'écran TV, le mode bureau et l'administration depuis le réseau local.
+
+## Principes
+
+- **Hors ligne d'abord** : tout fonctionne sans internet. Logos (Simple Icons, CC0) et ressources sont embarqués ; les actualités « Pour vous » sont mises en cache. Les services en ligne ne sont que des raccourcis optionnels.
+- **Serveur optionnel** : le hub le cherche sur le réseau (ex. `serveur.local`). Ses fonctions sont des tuiles masquées si non configuré, rouges si injoignable, vertes si OK. Aucune donnée du hub n'est stockée sur le serveur.
+- **Pas de contrôle d'alimentation TV/PS4** : c'est le rôle du Majordome.
+- **Français par défaut**, anglais ensuite : chaque texte passe par une clé de traduction dès le début.
 
 ## Composants
 
 | Couche | Choix | Raison |
 |---|---|---|
-| UI | SvelteKit (statique), thèmes en variables CSS | Bundles petits, 10 thèmes, transitions CSS |
-| Affichage TV | Chromium kiosque sur Cage, pas d'environnement de bureau | Démarre directement sur MJQbe ; Chromium nécessaire pour les DRM web |
-| Backend | Node.js + Fastify + SQLite, sans ORM | Un processus, une base, sauvegarde simple |
-| i18n | Paraglide ou i18next, FR par défaut et en repli, EN | Chaque texte passe par une clé dès le début |
-| Comptes | Better Auth (ou Auth.js) | Rôle admin, réglages par utilisateur, journal d'activité |
-| Paquet | Image flashable Raspberry Pi OS Lite 64 bits + services systemd | Pas de Docker en v1, un non-dev flashe et suit l'assistant |
+| Application | Tauri 2 | Binaire léger, cœur natif pour IR, système et lancement d'apps |
+| UI | Svelte, thèmes en variables CSS | 10 thèmes, transitions CSS, petits bundles |
+| Données | SQLite | Un fichier, sauvegarde et migration simples |
+| Affichage TV | Cage, pas d'environnement de bureau | Démarre directement sur MJTV |
+| Comptes | Mot de passe local + OAuth Google / GitHub | Rôle admin, réglages par utilisateur, journal d'activité |
+| Paquet | Image Raspberry Pi OS Lite 64 bits + services systemd | Pas de Docker en v1 ; un non-dev flashe et suit l'assistant |
 
-## Budget mémoire (Pi 4, 2 Go)
+## Points ouverts
 
-| Élément | Cible | Comment |
-|---|---|---|
-| Système (Pi OS Lite) | ~150 Mo | Bluetooth, impression et services inutiles désactivés |
-| Backend | < 120 Mo | `--max-old-space-size=96` |
-| Chromium + UI MJQbe | 250–350 Mo | Une fenêtre, un onglet, `--renderer-process-limit=2` |
-| Site de streaming | 500–700 Mo | Remplace la page UI dans la même fenêtre, jamais un onglet en plus |
-| zram | 1 Go compressé (zstd) | |
-| Filet de sécurité | — | `earlyoom` ferme la page avant le gel, systemd relance l'accueil |
-
-Règles UI : pages et icônes chargées à la demande, icônes WebP, animations limitées à `transform` et `opacity`, réglage « animations légères » actif par défaut, jauge mémoire dans le mode technique.
-
-## Serveur optionnel
-
-Le hub ne dépend jamais du serveur. Il le cherche sur le réseau (ex. `serveur.local`) avec un contrôle toutes les 30 s. Chaque fonction serveur (fichiers, portfolio, IA, supervision) est une tuile masquée ou grisée avec « Serveur non connecté » quand il est absent. Aucune donnée du hub n'est stockée sur le serveur.
+- **Streaming DRM** : la webview de Tauri sous Linux (WebKitGTK) ne lit pas Widevine. Netflix / Disney+ devront s'ouvrir dans un navigateur lancé par MJQbe (Chromium), ce qui pèse sur la mémoire du Pi 4 2 Go.
+- **Budget mémoire** sur Pi 4 2 Go (cible < 1,5 Go utilisés) à mesurer dès le premier build : zram 1 Go (zstd), `earlyoom`, une seule fenêtre de streaming à la fois, animations limitées à `transform` et `opacity`, réglage « animations légères » actif par défaut, jauge mémoire en mode supervision.
 
 ## Intégration Majordome
 
-- MJQbe expose une petite API HTTPS (`mjqbe.local`, jeton par client, certificat épinglé côté ESP32) : allumer/éteindre la TV, ouvrir une app d'une liste fermée, pause/muet, lire l'état.
-- Quand le hub est allumé, le Majordome lui délègue l'alimentation TV et le muet (CEC) ; prise + IR restent son repli.
+- MJQbe expose une petite API HTTPS (`mjqbe.local`, jeton par client, certificat épinglé côté ESP32) : ouvrir une app d'une liste fermée, pause/muet, lire l'état.
+- Appairage dans l'assistant de premier démarrage (« Configurer un Majordome ? »), avec un code affiché sur la TV.
 - Le hub ne doit pas être branché sur la multiprise coupée de la TV.
 
 ## Connexion Google

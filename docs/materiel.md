@@ -18,11 +18,10 @@ Système : **Raspberry Pi OS Lite 64 bits** (Debian, sans bureau).
 
 Si le Pi 4 2 Go ne tient pas : passage direct au **Raspberry Pi 5 8 Go** (~210 $ en kit), qui ouvre aussi les APK via Waydroid en v2. Même image, même code : on reflashe le SSD et on restaure le fichier SQLite.
 
-## Serveur (optionnel, plus tard)
+## Développement
 
-| Option | Pour | Prix |
-|---|---|---|
-| **UGREEN DXP2800** (Intel N100, 8 Go, 2 baies) | Stockage, sauvegardes, apps Docker, portfolio | ~380 $ sans disques |
-| Mini-PC Ryzen 7 8845HS, 32 Go | Apps + IA locale 7B–14B | ~935 $ |
+Pour l'instant MJQbe se développe sur le PC de Jade : aucun achat de matériel n'est nécessaire.
 
-Le serveur tourne sous l'OS d'UGREEN (UGOS Pro, avec Docker) ou un Linux Debian + Docker Compose. MJQbe ne lui parle que par le réseau.
+## Serveur (optionnel, versions suivantes)
+
+Un petit PC fera office de serveur (piste : Lenovo M700 Tiny reconditionné, i5-6400T, 16 Go, 512 Go, ~250 €), sous Linux (Debian + Docker Compose). L'IA locale est pour une version bien plus tardive. MJQbe ne lui parle que par le réseau et fonctionne sans lui.
