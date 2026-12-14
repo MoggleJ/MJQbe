@@ -1,2 +1,0 @@
-/usr/bin/ar qc ../../qml/MJQbe/libMJQbeplugin.a CMakeFiles/MJQbeplugin.dir/MJQbeplugin_autogen/mocs_compilation.cpp.o CMakeFiles/MJQbeplugin.dir/MJQbeplugin_MJQbePlugin.cpp.o
-/usr/bin/ranlib ../../qml/MJQbe/libMJQbeplugin.a

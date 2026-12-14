@@ -1,8 +1,0 @@
-<RCC>
-  <qresource prefix="/qt/qml/content/">
-    <file alias="App.qml">/home/mogglej/Documents/Projets_persos/MJQbe/MJQbe/content/App.qml</file>
-    <file alias="Screen01.ui.qml">/home/mogglej/Documents/Projets_persos/MJQbe/MJQbe/content/Screen01.ui.qml</file>
-    <file alias="fonts/fonts.txt">/home/mogglej/Documents/Projets_persos/MJQbe/MJQbe/content/fonts/fonts.txt</file>
-  </qresource>
-</RCC>
-

@@ -1,4 +1,0 @@
-module Main
-typeinfo MJQbeApp.qmltypes
-prefer :/qt/qml/Main/
-
