@@ -43,7 +43,7 @@ Détails : [docs/architecture.md](docs/architecture.md), [docs/materiel.md](docs
 
 ## État du dépôt
 
-Aucun code applicatif v1 pour l'instant. Le dossier racine contient encore le **prototype Qt Design Studio** de février 2026 (`main.qml`, `content/`, `CMakeLists.txt`…), un écran « Hello MJQbe » généré par le modèle Qt. La stack retenue étant Tauri, ce prototype est obsolète ; il est conservé tel quel en attendant qu'il soit retiré.
+Aucun code applicatif v1 pour l'instant : seulement la documentation. Le développement suit le workflow Git du projet (branche `dev`, préfixes `feat/`, `fix/`, `test/`, `doc/`, `main` réservée aux releases validées).
 
 ---
 
@@ -58,4 +58,4 @@ Aucun code applicatif v1 pour l'instant. Le dossier racine contient encore le **
 
 **Decisions**: v1 hub is a Raspberry Pi 4 2 GB with a strict memory budget (Pi 5 if it doesn't hold), Raspberry Pi OS Lite 64-bit, **Tauri (Rust core + Svelte UI)** + SQLite, systemd, no Docker. Development happens on Jade's PC for now. The home server (a small PC, later) is optional and the hub never depends on it. Mockup: https://claude.ai/artifact/2Mohe2Gj1tAJm8weDAiqWM
 
-**Repo status**: no v1 application code yet. The root still holds the February 2026 Qt Design Studio prototype, obsolete now that Tauri is the stack, kept until it is removed. See `docs/` for architecture, hardware and decisions.
+**Repo status**: no v1 application code yet, documentation only. Work goes to `dev` through `feat/`, `fix/`, `test/`, `doc/` branches; `main` only receives validated releases. See `docs/` for architecture, hardware and decisions.
