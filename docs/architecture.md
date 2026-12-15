@@ -1,6 +1,6 @@
 # Architecture (v1)
 
-> Décembre 2026. Rien n'est encore codé. Stack retenue : **Tauri (cœur Rust + UI Svelte)**, hors ligne d'abord.
+> Décembre 2026. Jalon M0 en cours : socle Tauri 2 (cœur Rust + UI Svelte), hors ligne d'abord. Fonctionnalités modulaires : voir [ajouter-une-fonctionnalite.md](ajouter-une-fonctionnalite.md).
 
 ## Vue d'ensemble
 

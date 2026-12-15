@@ -1,0 +1,20 @@
+[package]
+name = "mjq-api"
+description = "API HTTP locale et LAN de MJQbe (axum)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+mjq-core.workspace = true
+axum.workspace = true
+
+[dev-dependencies]
+mjq-hal.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true

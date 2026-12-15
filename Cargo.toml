@@ -1,0 +1,35 @@
+[workspace]
+resolver = "3"
+members = ["src-tauri", "crates/mjq-core", "crates/mjq-api", "crates/mjq-hal"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/MoggleJ/MJQbe"
+
+[workspace.dependencies]
+mjq-core = { path = "crates/mjq-core" }
+mjq-api = { path = "crates/mjq-api" }
+mjq-hal = { path = "crates/mjq-hal" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+axum = { version = "0.8", default-features = false, features = ["json", "tokio", "http1"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tower = { version = "0.5", features = ["util"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+# Binaire léger pour le Pi 4 2 Go.
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
