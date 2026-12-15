@@ -10,8 +10,11 @@ import type { Locale } from '../i18n/core';
 /** Texte traduit (nom d'app ou de catégorie saisi par l'admin dans une langue ou dans les deux). */
 export type LocalizedText = string | Partial<Record<Locale, string>>;
 
-/** Types d'app de #6 : site web, site avec DRM (Chromium), service du serveur maison. */
-export type AppKind = 'web' | 'web-drm' | 'server';
+/**
+ * Types d'app (alignés sur #6) : site web, site avec DRM (Chromium), app
+ * native installée, service du serveur maison, écran interne de MJQbe.
+ */
+export type AppKind = 'web' | 'web-drm' | 'native' | 'server' | 'system';
 
 /**
  * Logo embarqué (hors ligne) :

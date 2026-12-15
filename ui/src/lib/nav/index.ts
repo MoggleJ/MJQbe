@@ -8,6 +8,9 @@
  * - un menu ou une fenêtre par-dessus (tiroir, boîte de dialogue) porte
  *   `data-nav-trap` : tant qu'il est affiché, le focus reste dedans ;
  * - `data-nav-autofocus` désigne l'élément à focaliser en premier dans une page ;
+ * - `data-nav-section` regroupe une zone (zone qui défile, barre du bas) : les
+ *   flèches cherchent d'abord un voisin dans la même zone, puis ailleurs. Ainsi
+ *   une rangée hors écran d'une zone qui défile passe avant la barre fixe du bas ;
  * - Retour et Accueil se gèrent avec `onRemote('back' | 'home', handler)`.
  *
  * Une seule écoute clavier pour toute l'application : voir `startNavigation`.
@@ -81,13 +84,26 @@ export function focusFirst(root: ParentNode = document): boolean {
 export function move(dir: Direction, root: ParentNode = document): boolean {
   const list = focusables(root);
   const active = document.activeElement as HTMLElement | null;
-  const index = active ? list.indexOf(active) : -1;
-  if (index < 0) return focusFirst(root);
-  const rects = list.map((el) => el.getBoundingClientRect());
-  const next = pickNeighbour(rects[index], rects, dir);
-  if (next < 0) return false;
-  focusEl(list[next]);
+  if (!active || !list.includes(active)) return focusFirst(root);
+  const section = active.closest('[data-nav-section]');
+  if (section) {
+    const local = list.filter((el) => section.contains(el));
+    const pick = neighbour(active, local, dir);
+    if (pick) {
+      focusEl(pick);
+      return true;
+    }
+  }
+  const next = neighbour(active, list, dir);
+  if (!next) return false;
+  focusEl(next);
   return true;
+}
+
+function neighbour(from: HTMLElement, list: HTMLElement[], dir: Direction): HTMLElement | null {
+  const rects = list.map((el) => el.getBoundingClientRect());
+  const i = pickNeighbour(rects[list.indexOf(from)], rects, dir);
+  return i >= 0 ? list[i] : null;
 }
 
 function isTextField(el: Element | null): el is HTMLInputElement | HTMLTextAreaElement {

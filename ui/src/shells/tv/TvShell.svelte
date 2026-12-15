@@ -3,11 +3,27 @@
   import type { FeatureDef } from '../../lib/features/types';
   import { t } from '../../lib/i18n/index.svelte';
   import LanguageSwitch from '../../lib/i18n/LanguageSwitch.svelte';
+  import { onRemote, startNavigation } from '../../lib/nav';
 
   // Les sessions arrivent avec #12 : d'ici là, profil « tout le monde ».
   const menu = visibleFeatures(features, 'tv', 'everyone');
 
   let current = $state<FeatureDef | undefined>(menu[0]);
+
+  // Une seule écoute clavier/télécommande pour toute la TV (#8). La touche
+  // Accueil ramène à la première page (l'accueil MJTV), d'où que l'on soit.
+  $effect(() => {
+    const stop = startNavigation();
+    const offHome = onRemote('home', () => {
+      // Déjà sur l'accueil : la page gère elle-même Accueil (retour en haut).
+      if (current === menu[0]) return false;
+      current = menu[0];
+    });
+    return () => {
+      offHome();
+      stop();
+    };
+  });
 </script>
 
 <div class="shell">

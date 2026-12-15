@@ -70,7 +70,7 @@ export const SAMPLE_CATALOG: Catalog = {
     {
       id: 'settings',
       name: { fr: 'Paramètres', en: 'Settings' },
-      kind: 'web',
+      kind: 'system',
       url: 'mjqbe://settings',
       category: 'system',
       logo: glyph('gear', '#2A303A', '#C5CCD8'),
