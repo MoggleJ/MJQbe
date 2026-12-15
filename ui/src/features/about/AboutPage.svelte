@@ -1,11 +1,13 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n/index.svelte';
+
   const version = __APP_VERSION__;
 </script>
 
 <section>
   <h1>MJQbe</h1>
-  <p>Hub TV et bureau, hors ligne d'abord.</p>
-  <p class="dim">Version {version}</p>
+  <p>{t('app.tagline')}</p>
+  <p class="dim">{t('app.version', { version })}</p>
 </section>
 
 <style>
