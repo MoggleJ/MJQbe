@@ -12,14 +12,13 @@ export type LazyComponent = () => Promise<{ default: Component }>;
 /**
  * Déclaration d'une fonctionnalité côté interface.
  *
+ * Le libellé du menu est la clé `features.<id>.title` de `locales/<langue>.json` du dossier.
  * Chaque dossier `ui/src/features/<id>/` exporte par défaut un `FeatureDef`
  * depuis son `index.ts`. Il est découvert automatiquement, sans toucher au cœur.
  */
 export interface FeatureDef {
   /** Identique au `id` du manifeste Rust et au nom du dossier. */
   id: string;
-  /** Libellé du menu. */
-  label: string;
   /** Tracé SVG 24×24 de l'icône du menu (attribut `d`). */
   icon: string;
   /** Position dans le menu (petit = haut). */

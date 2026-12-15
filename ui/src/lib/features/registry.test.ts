@@ -5,7 +5,6 @@ import type { FeatureDef } from './types';
 const page = async () => ({ default: (() => {}) as never });
 const def = (id: string, extra: Partial<FeatureDef> = {}): FeatureDef => ({
   id,
-  label: id,
   icon: '',
   order: 10,
   modes: ['tv', 'desktop'],

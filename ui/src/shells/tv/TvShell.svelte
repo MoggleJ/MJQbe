@@ -1,6 +1,8 @@
 <script lang="ts">
   import { features, visibleFeatures } from '../../lib/features/registry';
   import type { FeatureDef } from '../../lib/features/types';
+  import { t } from '../../lib/i18n/index.svelte';
+  import LanguageSwitch from '../../lib/i18n/LanguageSwitch.svelte';
 
   // Les sessions arrivent avec #12 : d'ici là, profil « tout le monde ».
   const menu = visibleFeatures(features, 'tv', 'everyone');
@@ -9,7 +11,7 @@
 </script>
 
 <div class="shell">
-  <nav>
+  <nav aria-label={t('nav.menu')}>
     <div class="brand">
       <img src="/logo.svg" alt="" width="40" height="40" />
       <span>MJQbe</span>
@@ -21,9 +23,10 @@
         onclick={() => (current = feature)}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={feature.icon} /></svg>
-        {feature.label}
+        {t(`features.${feature.id}.title`)}
       </button>
     {/each}
+    <LanguageSwitch />
   </nav>
 
   <main>

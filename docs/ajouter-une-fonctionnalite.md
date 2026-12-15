@@ -24,7 +24,8 @@ Le même **identifiant** (`id`, en kebab-case, par ex. `ma-conso`) relie les deu
 2. **L'enregistrer** : une ligne dans `register_builtin()` de `crates/mjq-core/src/features/mod.rs`. C'est la seule modification hors du dossier de la fonctionnalité.
 3. **Interface.** Créer `ui/src/features/<id>/index.ts` qui exporte par défaut un `FeatureDef` (voir `ui/src/lib/features/types.ts`) : `label`, `icon` (tracé SVG 24×24), `order`, `modes`, `permission`, `page` et `settings` facultatif. Le dossier doit porter le nom de l'`id`. Rien d'autre à brancher : le menu le trouve tout seul.
 4. **Pages en chargement paresseux** : `page: () => import('./MaPage.svelte')`. Rien n'est chargé en mémoire tant que la page n'est pas ouverte (important sur le Pi 4 2 Go).
-5. **Tests** : un test Rust dans le module et un test Vitest dans le dossier de la fonctionnalité si elle a de la logique.
+5. **Traductions** : créer `ui/src/features/<id>/locales/fr.json` et `en.json` avec au moins la clé `title` (libellé du menu). Les clés sont ensuite `features.<id>.<clé>` dans `t('…')`. `npm run i18n:check` échoue si une clé manque dans une langue ou si un texte est écrit en dur.
+6. **Tests** : un test Rust dans le module et un test Vitest dans le dossier de la fonctionnalité si elle a de la logique.
 
 ## Règles
 
@@ -36,7 +37,7 @@ Le même **identifiant** (`id`, en kebab-case, par ex. `ma-conso`) relie les deu
 
 ## Ce qui arrive ensuite
 
-Les points d'extension s'étoffent avec les jalons : textes traduits par fonctionnalité (#4), routes d'API sous `/api/v1/features/<id>/` (#14), section de Paramètres (#18), permissions liées aux comptes (#12).
+Les points d'extension s'étoffent avec les jalons : routes d'API sous `/api/v1/features/<id>/` (#14), section de Paramètres (#18), permissions liées aux comptes (#12).
 
 ---
 

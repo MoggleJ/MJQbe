@@ -1,0 +1,14 @@
+{
+  "app": {
+    "tagline": "Hub TV et bureau, hors ligne d'abord.",
+    "version": "Version {version}"
+  },
+  "nav": {
+    "menu": "Menu principal"
+  },
+  "language": {
+    "label": "Langue",
+    "fr": "Français",
+    "en": "English"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "app": {
+    "tagline": "TV and desktop hub, offline first.",
+    "version": "Version {version}"
+  },
+  "nav": {
+    "menu": "Main menu"
+  },
+  "language": {
+    "label": "Language",
+    "fr": "Français",
+    "en": "English"
+  }
+}
