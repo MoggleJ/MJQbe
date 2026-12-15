@@ -64,7 +64,7 @@ npm run dev          # ouvre la fenêtre « MJQbe » (équivaut à cargo tauri d
 
 - `MJQ_HAL=mock` (défaut) simule le matériel ; `MJQ_HAL=linux npm run dev` lit les vraies sondes.
 - Si vous avez installé la CLI Rust (`cargo install tauri-cli --version "^2"`), `cargo tauri dev` fonctionne aussi.
-- Vérifications : `cargo test --workspace`, `npm run check`, `npm test`.
+- Vérifications (les mêmes que la CI) : `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `npm run check`, `npm test`, `npm run i18n:check`.
 - Au démarrage, MJQbe ne fait aucune requête réseau.
 
 ## Organisation du code
