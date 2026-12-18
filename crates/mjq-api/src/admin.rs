@@ -12,7 +12,7 @@ use axum::routing::{get, put};
 use axum::{Json, Router};
 use mjq_core::accounts::{NewUser, Role, User};
 use mjq_core::activity::{LogEntry, LogFilter};
-use mjq_core::catalog::{App, DefaultCategory};
+use mjq_core::catalog_admin::{App, DefaultCategory};
 use serde::Deserialize;
 
 use crate::state::{ApiError, Hub, authenticate, require_admin};

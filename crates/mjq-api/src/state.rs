@@ -10,7 +10,7 @@ use axum::response::{IntoResponse, Response};
 use mjq_core::Core;
 use mjq_core::accounts::{AccountError, Accounts, Role, User, token_hash};
 use mjq_core::activity::ActivityLog;
-use mjq_core::catalog::{Catalog, CatalogError};
+use mjq_core::catalog_admin::{CatalogAdmin, CatalogError};
 use mjq_core::clock::Clock;
 use mjq_core::db::Db;
 use serde_json::json;
@@ -25,7 +25,7 @@ pub struct Hub {
     pub db: Arc<Db>,
     pub clock: Clock,
     pub accounts: Accounts,
-    pub catalog: Catalog,
+    pub catalog: CatalogAdmin,
     pub log: ActivityLog,
     /// Cookie `Secure` (HTTPS). Faux sur l'interface locale en HTTP.
     pub secure_cookie: bool,
@@ -33,11 +33,12 @@ pub struct Hub {
 }
 
 impl Hub {
-    pub fn new(core: Arc<Core>, db: Arc<Db>, clock: Clock, secure_cookie: bool) -> Arc<Self> {
+    pub fn new(core: Arc<Core>, clock: Clock, secure_cookie: bool) -> Arc<Self> {
+        let db = core.db_handle();
         let log = ActivityLog::new(db.clone(), clock.clone());
         Arc::new(Self {
             accounts: Accounts::new(db.clone(), clock.clone(), log.clone()),
-            catalog: Catalog::new(db.clone()),
+            catalog: CatalogAdmin::new(db.clone()),
             core,
             db,
             clock,

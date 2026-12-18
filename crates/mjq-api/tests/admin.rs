@@ -8,7 +8,6 @@ use axum::http::{Request, StatusCode, header};
 use mjq_api::{Hub, router_with};
 use mjq_core::Core;
 use mjq_core::clock::Clock;
-use mjq_core::db::{Db, seed_sample_catalog};
 use mjq_hal::{Hal, HalKind};
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -16,10 +15,9 @@ use tower::ServiceExt;
 const PW: &str = concat!("test", "-", "valide", "-1");
 
 fn app() -> Router {
-    let db = Arc::new(Db::open_in_memory().unwrap());
-    seed_sample_catalog(&db.conn()).unwrap();
-    let core = Arc::new(Core::new(Hal::new(HalKind::Mock)));
-    router_with(Hub::new(core, db, Clock::system(), false))
+    let dir = std::env::temp_dir().join(format!("mjqbe-admin-{}", std::process::id()));
+    let core = Arc::new(Core::with_data_dir(Hal::new(HalKind::Mock), dir));
+    router_with(Hub::new(core, Clock::system(), false))
 }
 
 struct Resp {
