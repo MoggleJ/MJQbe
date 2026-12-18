@@ -9,7 +9,9 @@
 //! Le backend est choisi au démarrage par la variable `MJQ_HAL=mock|linux`.
 
 use std::fmt;
+use std::path::PathBuf;
 use std::str::FromStr;
+use std::time::Duration;
 
 use serde::Serialize;
 
@@ -78,6 +80,12 @@ pub enum HalError {
     },
     #[error("format inattendu dans {0}")]
     Parse(&'static str),
+    #[error("impossible de lancer « {program} » : {source}")]
+    Spawn {
+        program: String,
+        #[source]
+        source: std::io::Error,
+    },
 }
 
 /// Instantané des sondes système (affiché plus tard en supervision).
@@ -93,19 +101,60 @@ pub trait SystemInfo: Send + Sync {
     fn snapshot(&self) -> Result<SystemSnapshot, HalError>;
 }
 
+/// Programme à lancer (sans passer par un shell).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProcessSpec {
+    pub program: PathBuf,
+    pub args: Vec<String>,
+}
+
+/// Lancement et suivi de processus (apps externes comme Chromium).
+///
+/// Chaque processus lancé forme son propre groupe : l'arrêter et mesurer sa
+/// mémoire concerne aussi ses enfants.
+pub trait ProcessRunner: Send + Sync {
+    /// Chemin d'un programme installé, en essayant les noms dans l'ordre.
+    fn find_program(&self, names: &[&str]) -> Option<PathBuf>;
+    /// Lance le programme et renvoie son identifiant.
+    fn spawn(&self, spec: &ProcessSpec) -> Result<u32, HalError>;
+    /// Vrai tant que le processus tourne.
+    fn is_running(&self, pid: u32) -> bool;
+    /// Arrêt propre (SIGTERM), puis forcé après `grace`. Sans effet s'il est déjà arrêté.
+    fn terminate(&self, pid: u32, grace: Duration) -> Result<(), HalError>;
+    /// Mémoire (Kio, PSS) de tout le groupe de processus, si mesurable.
+    fn memory_kib(&self, pid: u32) -> Option<u64>;
+}
+
 /// Ensemble des services matériels utilisés par le cœur.
 pub struct Hal {
     kind: HalKind,
     system: Box<dyn SystemInfo>,
+    processes: Box<dyn ProcessRunner>,
 }
 
 impl Hal {
     pub fn new(kind: HalKind) -> Self {
-        let system: Box<dyn SystemInfo> = match kind {
-            HalKind::Mock => Box::new(mock::MockSystem::default()),
-            HalKind::Linux => Box::new(linux::LinuxSystem),
+        let (system, processes): (Box<dyn SystemInfo>, Box<dyn ProcessRunner>) = match kind {
+            HalKind::Mock => (
+                Box::new(mock::MockSystem::default()),
+                Box::new(mock::MockProcesses::default()),
+            ),
+            HalKind::Linux => (
+                Box::new(linux::LinuxSystem),
+                Box::new(linux::LinuxProcesses::default()),
+            ),
         };
-        Self { kind, system }
+        Self {
+            kind,
+            system,
+            processes,
+        }
+    }
+
+    /// Remplace le lanceur de processus (tests).
+    pub fn with_processes(mut self, processes: Box<dyn ProcessRunner>) -> Self {
+        self.processes = processes;
+        self
     }
 
     pub fn kind(&self) -> HalKind {
@@ -114,6 +163,10 @@ impl Hal {
 
     pub fn system(&self) -> &dyn SystemInfo {
         self.system.as_ref()
+    }
+
+    pub fn processes(&self) -> &dyn ProcessRunner {
+        self.processes.as_ref()
     }
 }
 

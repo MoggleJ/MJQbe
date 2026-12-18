@@ -10,5 +10,14 @@
     "label": "Langue",
     "fr": "Français",
     "en": "English"
+  },
+  "launcher": {
+    "error": {
+      "title": "Impossible d'ouvrir l'application",
+      "chromium-missing": "Cette application a besoin de Chromium (lecture protégée) et il n'est pas installé sur ce hub. Installez le paquet « chromium » puis réessayez.",
+      "invalid-url": "L'adresse de cette application n'est pas valide. Seules les adresses http et https sont ouvertes.",
+      "launch-failed": "L'application n'a pas pu démarrer. Réessayez ; si le problème continue, consultez le journal.",
+      "close": "Fermer"
+    }
   }
 }

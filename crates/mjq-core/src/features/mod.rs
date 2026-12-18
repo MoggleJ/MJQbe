@@ -3,9 +3,11 @@
 
 mod about;
 mod home;
+pub mod launcher;
 
 pub use about::About;
 pub use home::Home;
+pub use launcher::Launcher;
 
 use crate::feature::{FeatureRegistry, RegistryError};
 
@@ -14,5 +16,6 @@ use crate::feature::{FeatureRegistry, RegistryError};
 pub fn register_builtin(registry: &mut FeatureRegistry) -> Result<(), RegistryError> {
     registry.register(About)?;
     registry.register(Home)?;
+    registry.register(Launcher)?;
     Ok(())
 }

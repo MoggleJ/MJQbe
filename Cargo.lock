@@ -1721,6 +1721,7 @@ version = "0.1.0"
 dependencies = [
  "mjq-hal",
  "serde",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -1737,8 +1738,10 @@ version = "0.1.0"
 dependencies = [
  "mjq-core",
  "mjq-hal",
+ "serde",
  "tauri",
  "tauri-build",
+ "url",
 ]
 
 [[package]]
