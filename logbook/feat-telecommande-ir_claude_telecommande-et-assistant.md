@@ -35,3 +35,18 @@
 - Lu : `logbook/feat-mjtv-menu-statut_*` (ajoute la clé `menu` aux textes communs). Conflit seulement dans `ui/locales/fr.json` et `en.json` (chacun ajoute une clé de premier niveau).
 - **Résolution** : reprendre le fichier de `dev` et y rajouter ma clé `remote`, sans rien retirer. Code non touché.
 - **Tests après fusion** : svelte-check, vitest (52), `i18n:check` OK.
+
+### 2026-12-18 · fusion de `dev` (#60, lancement des apps) — conflits
+- Lu : `logbook/feat-lancement-apps_*` (trait `ProcessRunner` dans `mjq-hal`, fonctionnalité `launcher`, `src-tauri/src/launch.rs`).
+- **`mjq-hal`** : `Hal` garde mes champs `ir` et `network` et gagne `processes` ; `Hal::custom` prend aussi un `ProcessRunner`. Le code de #56 et #60 (sondes, `LinuxProcesses`, `MockProcesses`) est repris tel quel dans `linux/system.rs` et `mock/system.rs`, `mod.rs` ré-exporte.
+- **`mjq-core`** et **`src-tauri`** : garder `launcher` et `remote` ; `mod launch;` conservé.
+- **Point d'attention** : j'enregistre `Arc<Core>` dans Tauri (le serveur d'API en a besoin) alors que `launch.rs` lisait `State<Core>` : cela compilait mais aurait paniqué au lancement. `launch.rs` lit maintenant `State<Arc<Core>>` (seule modification de leur fichier, 3 lignes).
+- Locales : fichier de `dev` + ma clé `remote`. `Cargo.lock` : version de `dev`.
+- **Tests après fusion** : clippy `-D warnings`, `cargo test --workspace` (hal 20, core 41, api 5), svelte-check, vitest (56), `i18n:check` OK. Application Tauri non lancée ici (pas d'écran).
+
+### 2026-12-18 · fusion de `dev` (#61 catalogue SQLite) — conflits
+- Lu : `logbook/feat-sqlite-catalogue_*` et `feat-base-sqlite_*` (`Core` possède maintenant `Db`, `Core::open(hal, path)`, `data_dir()`, route `/api/v1/catalog`).
+- **`mjq-core`** : `Core` = `hal`, `features`, `db` (eux) + `store` et `remote` (moi). Un seul `data_dir()` (le leur) ; ma copie dans `store.rs` est supprimée. `Core::open` place réglages et télécommande dans le dossier de la base. `Core::new` reste en mémoire pour le catalogue, avec `with_data_dir` pour mes tests.
+- **`mjq-api`** : routes `catalog` et `remote/wizard/network` conservées ensemble. **`src-tauri`** : leur ouverture de base avec repli en mémoire, enveloppée dans `Arc` (nécessaire au serveur d'API et à `launch.rs`).
+- Doc : mes lignes `R-C1…R-C6` et leur `CAT-C1`, rien retiré ; `R-C1` précise que mes réglages restent hors de la base.
+- **Tests après fusion** : clippy `-D warnings`, `cargo test --workspace` (hal 20, core 49, api 6), svelte-check, vitest (56), `i18n:check` OK.

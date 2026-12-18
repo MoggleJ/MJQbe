@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import LaunchNotice from './lib/launcher/LaunchNotice.svelte';
   import { wizardApi } from './lib/wizard';
   import TvShell from './shells/tv/TvShell.svelte';
   import Wizard from './shells/wizard/Wizard.svelte';
@@ -21,3 +22,4 @@
 {:else if wizard === 'done'}
   <TvShell />
 {/if}
+<LaunchNotice />

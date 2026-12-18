@@ -3,11 +3,13 @@
 
 mod about;
 mod home;
+pub mod launcher;
 pub mod remote;
 pub mod supervision;
 
 pub use about::About;
 pub use home::Home;
+pub use launcher::Launcher;
 pub use remote::Remote;
 pub use supervision::Supervision;
 
@@ -18,6 +20,7 @@ use crate::feature::{FeatureRegistry, RegistryError};
 pub fn register_builtin(registry: &mut FeatureRegistry) -> Result<(), RegistryError> {
     registry.register(About)?;
     registry.register(Home)?;
+    registry.register(Launcher)?;
     registry.register(Remote)?;
     registry.register(Supervision)?;
     Ok(())

@@ -17,3 +17,8 @@
 
 ### 2026-12-18 · fusion de `feat/telecommande-ir` (qui contient `dev` avec #55)
 - Fusion automatique, sans conflit. Tests après fusion : clippy, `cargo test --workspace`, svelte-check, vitest, `i18n:check` OK.
+
+### 2026-12-18 · fusion de `dev` après la fusion de #57
+- Conflit seulement dans `ui/src/App.svelte` : `feat/lancement-apps` (logbook `feat-lancement-apps_*`) ajoute `<LaunchNotice />` à côté de `<TvShell />`, et moi le choix assistant/MJTV. **Résolution** : garder les deux, `<LaunchNotice />` reste affiché dans tous les cas.
+- Tests après fusion : voir plus bas.
+- Tests : clippy, cargo test --workspace, svelte-check, vitest (58), i18n:check OK.

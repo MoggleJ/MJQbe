@@ -19,6 +19,8 @@ mjq-hal.workspace = true
 mjq-api.workspace = true
 tokio.workspace = true
 tauri = { version = "2.13", features = [] }
+serde.workspace = true
+url = "2"
 
 [lints]
 workspace = true
