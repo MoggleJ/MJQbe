@@ -11,6 +11,8 @@ mjq-hal.workspace = true
 serde.workspace = true
 rusqlite.workspace = true
 thiserror.workspace = true
+argon2.workspace = true
+sha2.workspace = true
 
 [lints]
 workspace = true
