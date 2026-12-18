@@ -1779,9 +1779,11 @@ dependencies = [
  "mjq-api",
  "mjq-core",
  "mjq-hal",
+ "serde",
  "tauri",
  "tauri-build",
  "tokio",
+ "url",
 ]
 
 [[package]]

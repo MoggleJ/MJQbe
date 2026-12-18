@@ -10,8 +10,10 @@
 //! Le backend est choisi au démarrage par la variable `MJQ_HAL=mock|linux`.
 
 use std::fmt;
+use std::path::PathBuf;
 use std::str::FromStr;
 use std::sync::Arc;
+use std::time::Duration;
 
 use serde::Serialize;
 
@@ -96,6 +98,12 @@ pub enum HalError {
     },
     #[error("verrou interne empoisonné")]
     Poisoned,
+    #[error("impossible de lancer « {program} » : {source}")]
+    Spawn {
+        program: String,
+        #[source]
+        source: std::io::Error,
+    },
 }
 
 /// Instantané des sondes système (affiché plus tard en supervision).
@@ -114,6 +122,30 @@ pub trait SystemInfo: Send + Sync {
     /// machine (pas de capteur de température, pas de systemd) valent `None`
     /// ou `ServiceState::Unknown` : jamais d'erreur.
     fn health(&self) -> Result<HealthReading, HalError>;
+}
+
+/// Programme à lancer (sans passer par un shell).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProcessSpec {
+    pub program: PathBuf,
+    pub args: Vec<String>,
+}
+
+/// Lancement et suivi de processus (apps externes comme Chromium).
+///
+/// Chaque processus lancé forme son propre groupe : l'arrêter et mesurer sa
+/// mémoire concerne aussi ses enfants.
+pub trait ProcessRunner: Send + Sync {
+    /// Chemin d'un programme installé, en essayant les noms dans l'ordre.
+    fn find_program(&self, names: &[&str]) -> Option<PathBuf>;
+    /// Lance le programme et renvoie son identifiant.
+    fn spawn(&self, spec: &ProcessSpec) -> Result<u32, HalError>;
+    /// Vrai tant que le processus tourne.
+    fn is_running(&self, pid: u32) -> bool;
+    /// Arrêt propre (SIGTERM), puis forcé après `grace`. Sans effet s'il est déjà arrêté.
+    fn terminate(&self, pid: u32, grace: Duration) -> Result<(), HalError>;
+    /// Mémoire (Kio, PSS) de tout le groupe de processus, si mesurable.
+    fn memory_kib(&self, pid: u32) -> Option<u64>;
 }
 
 /// Disque : espace total et utilisé de la partition de données, en Kio.
@@ -162,23 +194,34 @@ pub struct Hal {
     system: Box<dyn SystemInfo>,
     ir: Arc<dyn IrInput>,
     network: Box<dyn NetworkInfo>,
+    processes: Box<dyn ProcessRunner>,
 }
 
 impl Hal {
     pub fn new(kind: HalKind) -> Self {
-        match kind {
-            HalKind::Mock => Self {
-                kind,
-                system: Box::new(mock::MockSystem::default()),
-                ir: Arc::new(mock::MockIr::default()),
-                network: Box::new(mock::MockNetwork),
-            },
-            HalKind::Linux => Self {
-                kind,
-                system: Box::new(linux::LinuxSystem::new()),
-                ir: Arc::new(linux::LinuxIr),
-                network: Box::new(linux::LinuxNetwork),
-            },
+        let (system, processes): (Box<dyn SystemInfo>, Box<dyn ProcessRunner>) = match kind {
+            HalKind::Mock => (
+                Box::new(mock::MockSystem::default()),
+                Box::new(mock::MockProcesses::default()),
+            ),
+            HalKind::Linux => (
+                Box::new(linux::LinuxSystem::new()),
+                Box::new(linux::LinuxProcesses::default()),
+            ),
+        };
+        let (ir, network): (Arc<dyn IrInput>, Box<dyn NetworkInfo>) = match kind {
+            HalKind::Mock => (
+                Arc::new(mock::MockIr::default()),
+                Box::new(mock::MockNetwork),
+            ),
+            HalKind::Linux => (Arc::new(linux::LinuxIr), Box::new(linux::LinuxNetwork)),
+        };
+        Self {
+            kind,
+            system,
+            ir,
+            network,
+            processes,
         }
     }
 
@@ -188,13 +231,21 @@ impl Hal {
         system: Box<dyn SystemInfo>,
         ir: Arc<dyn IrInput>,
         network: Box<dyn NetworkInfo>,
+        processes: Box<dyn ProcessRunner>,
     ) -> Self {
         Self {
             kind,
             system,
             ir,
             network,
+            processes,
         }
+    }
+
+    /// Remplace le lanceur de processus (tests).
+    pub fn with_processes(mut self, processes: Box<dyn ProcessRunner>) -> Self {
+        self.processes = processes;
+        self
     }
 
     pub fn kind(&self) -> HalKind {
@@ -211,6 +262,10 @@ impl Hal {
 
     pub fn network(&self) -> &dyn NetworkInfo {
         self.network.as_ref()
+    }
+
+    pub fn processes(&self) -> &dyn ProcessRunner {
+        self.processes.as_ref()
     }
 }
 

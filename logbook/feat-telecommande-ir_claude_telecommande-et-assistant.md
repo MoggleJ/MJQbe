@@ -35,3 +35,11 @@
 - Lu : `logbook/feat-mjtv-menu-statut_*` (ajoute la clé `menu` aux textes communs). Conflit seulement dans `ui/locales/fr.json` et `en.json` (chacun ajoute une clé de premier niveau).
 - **Résolution** : reprendre le fichier de `dev` et y rajouter ma clé `remote`, sans rien retirer. Code non touché.
 - **Tests après fusion** : svelte-check, vitest (52), `i18n:check` OK.
+
+### 2026-12-18 · fusion de `dev` (#60, lancement des apps) — conflits
+- Lu : `logbook/feat-lancement-apps_*` (trait `ProcessRunner` dans `mjq-hal`, fonctionnalité `launcher`, `src-tauri/src/launch.rs`).
+- **`mjq-hal`** : `Hal` garde mes champs `ir` et `network` et gagne `processes` ; `Hal::custom` prend aussi un `ProcessRunner`. Le code de #56 et #60 (sondes, `LinuxProcesses`, `MockProcesses`) est repris tel quel dans `linux/system.rs` et `mock/system.rs`, `mod.rs` ré-exporte.
+- **`mjq-core`** et **`src-tauri`** : garder `launcher` et `remote` ; `mod launch;` conservé.
+- **Point d'attention** : j'enregistre `Arc<Core>` dans Tauri (le serveur d'API en a besoin) alors que `launch.rs` lisait `State<Core>` : cela compilait mais aurait paniqué au lancement. `launch.rs` lit maintenant `State<Arc<Core>>` (seule modification de leur fichier, 3 lignes).
+- Locales : fichier de `dev` + ma clé `remote`. `Cargo.lock` : version de `dev`.
+- **Tests après fusion** : clippy `-D warnings`, `cargo test --workspace` (hal 20, core 41, api 5), svelte-check, vitest (56), `i18n:check` OK. Application Tauri non lancée ici (pas d'écran).
