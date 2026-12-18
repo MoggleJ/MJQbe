@@ -46,11 +46,17 @@ pub struct App {
     pub kind: String,
     /// URL (web) ou commande JSON `["prog","arg"]` (native).
     pub target: String,
+    #[serde(default)]
     pub icon: Option<String>,
+    #[serde(default)]
     pub bg: Option<String>,
+    #[serde(default)]
     pub fg: Option<String>,
+    #[serde(default)]
     pub default_category_id: Option<String>,
+    #[serde(default = "yes")]
     pub enabled: bool,
+    #[serde(default)]
     pub voice_openable: bool,
     /// Vide = visible pour tous. Sinon rôles (`admin`,`user`,`guest`) ou ids d'utilisateurs.
     #[serde(default)]
@@ -63,6 +69,10 @@ pub struct DefaultCategory {
     pub name_fr: String,
     pub name_en: String,
     pub position: i64,
+}
+
+fn yes() -> bool {
+    true
 }
 
 const KINDS: &[&str] = &["web", "web-drm", "native", "server", "system"];

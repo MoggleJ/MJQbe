@@ -849,10 +849,7 @@ mod tests {
     fn session_expires_by_client() {
         let e = env();
         admin(&e);
-        let lan = e
-            .acc
-            .login_password("Jade", PW, Client::Lan, None)
-            .unwrap();
+        let lan = e.acc.login_password("Jade", PW, Client::Lan, None).unwrap();
         let tv = e
             .acc
             .login_pin(&lan.user.id, Some("1234"), Client::Tv, None)
