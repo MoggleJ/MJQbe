@@ -18,3 +18,16 @@
 - **Décision** : livrer la partie indépendante (sondes HAL, seuils, manifeste `Admin`, route API, composant UI testé avec un faux `fetch`). La protection par session et l'affichage réel viendront avec #14/#19 (noté dans docs/QUESTIONS-ET-CHOIX-TEMPORAIRES.md).
 - **Fichiers** : ce journal uniquement pour l'instant.
 - **Tests** : aucun (pas encore de code).
+
+### 2026-12-18 · développement et tests
+- **Objectif** : sondes, seuils, API, page UI.
+- **Travail** :
+  - `mjq-hal` : `SystemInfo::health()` (RAM `/proc/meminfo`, CPU par delta de `/proc/stat` entre deux relevés, température `/sys/class/thermal`, disque via `df -Pk /`, services via `systemctl is-active`). Mesure absente = `None` ou `Unknown`, jamais d'erreur. Backend `mock` déterministe.
+  - `mjq-core` : fonctionnalité `supervision` (permission `Admin`, mode bureau), seuils orange/rouge (RAM 75/90 %, CPU 70/90 %, température 70/80 °C, disque 80/90 %), service `Failed` rouge, `Inactive` orange, `Unknown` neutre. `Core::health()`.
+  - `mjq-api` : `GET /api/v1/features/supervision/health`.
+  - UI : `ui/src/features/supervision/` (page, textes fr/en, rafraîchissement toutes les 5 s seulement page visible). Variables `--ok/--warn/--crit`.
+- **Décisions** : seuils codés en constantes (réglables plus tard par l'admin) ; relevé CPU à la demande, aucun thread en arrière-plan.
+- **Fichiers créés** : `crates/mjq-core/src/features/supervision.rs`, `ui/src/features/supervision/*`. **Modifiés** : `mjq-hal/src/{lib,linux/mod,mock/mod}.rs`, `mjq-core/src/{lib,features/mod}.rs`, `mjq-api/src/lib.rs`, `ui/src/app.css`.
+- **Tests** : `cargo test --workspace` OK (HAL 9, core 11, API 3 + autres), clippy `-D warnings` OK, `npm run check` OK, `npm test` 19 OK, `npm run i18n:check` OK. Sur ce PC : valeurs du backend linux cohérentes avec `free -k` (total 16 473 128 Kio, disponible 15 913 420 vs 15 913 460) et `df -Pk /` (264 212 084 / 15 370 824 vs 15 370 828 Kio).
+- **Problèmes** : `i18n:check` a refusé le texte en dur « °C » : unité déplacée dans `formatTemperature`.
+- **Non vérifié** : coût CPU de la page < 2 % (le serveur n'est pas encore démarré, #14) ; rendu visuel réel ; protection admin de la route (#14, #19).
