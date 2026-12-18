@@ -17,6 +17,7 @@ use serde::Serialize;
 
 pub mod linux;
 pub mod mock;
+pub mod ps4;
 
 /// Nom de la variable d'environnement qui choisit le backend.
 pub const HAL_ENV: &str = "MJQ_HAL";
@@ -175,6 +176,7 @@ pub struct Hal {
     kind: HalKind,
     system: Box<dyn SystemInfo>,
     processes: Box<dyn ProcessRunner>,
+    ps4: Box<dyn ps4::Ps4Discovery>,
 }
 
 impl Hal {
@@ -189,11 +191,27 @@ impl Hal {
                 Box::new(linux::LinuxProcesses::default()),
             ),
         };
+        let ps4: Box<dyn ps4::Ps4Discovery> = match kind {
+            HalKind::Mock => Box::new(ps4::MockPs4Discovery::sample()),
+            HalKind::Linux => Box::new(ps4::UdpPs4Discovery::new()),
+        };
         Self {
             kind,
             system,
             processes,
+            ps4,
         }
+    }
+
+    /// Découverte des PS4 (lecture seule).
+    pub fn ps4(&self) -> &dyn ps4::Ps4Discovery {
+        self.ps4.as_ref()
+    }
+
+    /// Remplace la découverte PS4 (tests).
+    pub fn with_ps4(mut self, ps4: Box<dyn ps4::Ps4Discovery>) -> Self {
+        self.ps4 = ps4;
+        self
     }
 
     /// Remplace le lanceur de processus (tests).

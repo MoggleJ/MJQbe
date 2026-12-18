@@ -1746,6 +1746,7 @@ dependencies = [
  "axum",
  "mjq-core",
  "mjq-hal",
+ "serde",
  "serde_json",
  "tokio",
  "tower",

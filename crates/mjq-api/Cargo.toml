@@ -9,11 +9,12 @@ license.workspace = true
 [dependencies]
 mjq-core.workspace = true
 axum.workspace = true
+tokio.workspace = true
+serde.workspace = true
 
 [dev-dependencies]
 mjq-hal.workspace = true
 serde_json.workspace = true
-tokio.workspace = true
 tower.workspace = true
 
 [lints]

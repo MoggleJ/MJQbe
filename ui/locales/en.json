@@ -51,5 +51,27 @@
       "launch-failed": "The app could not start. Try again; if it keeps failing, check the log.",
       "close": "Close"
     }
+  },
+  "ps4": {
+    "title": "PS4",
+    "unknown": "unknown",
+    "installed": "Installed system version",
+    "latest": "Latest known version",
+    "checked": "Last check",
+    "minutes_ago": "{minutes} min ago",
+    "running": "Running: {name}",
+    "power": {
+      "on": "On",
+      "standby": "Rest mode"
+    },
+    "source": {
+      "embedded": "shipped with MJQbe",
+      "admin": "set by the admin"
+    },
+    "update": {
+      "up_to_date": "System up to date",
+      "update_available": "System update available",
+      "unknown": "Version cannot be checked"
+    }
   }
 }

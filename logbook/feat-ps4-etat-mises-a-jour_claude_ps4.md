@@ -14,3 +14,15 @@
 ### 2026-12-18 · cadrage
 - **Décisions** : (1) la « dernière version connue » est une valeur embarquée (option 2 de la spéc) avec surcharge possible par l'admin ; la lecture du fichier de mise à jour Sony (option 1) est reportée : son adresse n'est pas documentée et il faut une vraie PS4 pour la valider. (2) L'enregistrement de la PS4 par `host-id` (Paramètres › Appareils) dépend de #18/#19 : en attendant, la route liste les PS4 trouvées. (3) Le branchement dans `StatusZone` appartient au fil du menu : je fournis un convertisseur pur et une carte de détail, pas de modification de `lib/menu`.
 - **Tests** : aucun (pas encore de code).
+
+### 2026-12-18 · développement et tests
+- **Travail** :
+  - `mjq-hal/src/ps4.rs` : requête DDP `SRCH`, analyse des réponses `200 Ok` / `620 Server Standby` (host-id, host-name, `system-version` converti `04550011` → `4.55`, jeu en cours), trait `Ps4Discovery`, backend UDP (diffusion, écoute ~1,2 s, cible injectable) et backend mock (une PS4 en 13.02 pour voir le badge). `Hal::ps4()` / `with_ps4()`.
+  - `mjq-core/src/devices.rs` : comparaison numérique des versions (pas alphabétique : 9.00 < 14.04), dernière version connue embarquée 14.04 (3/12/2026, doc 13) avec source `embedded` ou `admin`, niveau vert/orange. `Core::ps4_status()`.
+  - `mjq-api` : `GET /api/v1/devices`, découverte exécutée via `spawn_blocking` (bloque ~1 s).
+  - UI : `ui/src/lib/ps4/` (types, `fetchDevices`, `toStatusItem` vers la zone « Connecté », carte de détail `Ps4Card.svelte`), textes `ps4.*` fr/en. Hors registre des fonctionnalités : ce n'est pas une page de menu.
+- **Décisions** : lecture du fichier de mise à jour Sony reportée (adresse non documentée, à valider sur une vraie PS4) ; rouge « introuvable » réservé à une PS4 enregistrée (enregistrement par `host-id` avec #18/#19) ; branchement dans `StatusZone` laissé au fil du menu (fournisseur `setStatus`).
+- **Fichiers créés** : `crates/mjq-hal/src/ps4.rs`, `crates/mjq-core/src/devices.rs`, `ui/src/lib/ps4/*`. **Modifiés** : `mjq-hal/src/lib.rs` (champ `ps4`), `mjq-core/src/lib.rs`, `mjq-api/{Cargo.toml,src/lib.rs}`, `ui/locales/{fr,en}.json`.
+- **Tests** : `cargo test --workspace`, clippy `-D warnings`, `npm run check`, `npm test` (59), `npm run i18n:check`, build UI : OK. Test réseau réel en local : une fausse console UDP sur 127.0.0.1 reçoit exactement la requête de découverte et rien d'autre, et ses champs sont lus.
+- **Problème** : `svelte-check` signalait des modules `@tauri-apps/api` introuvables (dépendance ajoutée par un autre fil dans `dev`) : `npm install` résout.
+- **Non vérifié** : une vraie PS4 (critère d'acceptation 1) ; rendu visuel de la carte ; lecture de la liste Sony.
