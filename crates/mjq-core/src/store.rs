@@ -10,25 +10,7 @@ use std::sync::Mutex;
 
 use serde_json::Value;
 
-/// Variable qui force le dossier de données.
-pub const DATA_DIR_ENV: &str = "MJQ_DATA_DIR";
 const SETTINGS_FILE: &str = "settings.json";
-
-/// Dossier de données : `MJQ_DATA_DIR`, sinon `$XDG_DATA_HOME/mjqbe`, sinon
-/// `~/.local/share/mjqbe`, sinon `./mjqbe-data`.
-pub fn default_data_dir() -> PathBuf {
-    let env = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty());
-    if let Some(dir) = env(DATA_DIR_ENV) {
-        return dir.into();
-    }
-    if let Some(dir) = env("XDG_DATA_HOME") {
-        return PathBuf::from(dir).join("mjqbe");
-    }
-    if let Some(home) = env("HOME") {
-        return PathBuf::from(home).join(".local/share/mjqbe");
-    }
-    PathBuf::from("mjqbe-data")
-}
 
 /// Réglages clé → valeur, écrits à chaque changement.
 pub struct Store {

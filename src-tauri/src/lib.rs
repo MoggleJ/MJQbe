@@ -15,7 +15,16 @@ pub fn run() {
         eprintln!("mjqbe : {err}. Retour au backend mock.");
         HalKind::Mock
     });
-    let core = Arc::new(Core::new(Hal::new(kind)));
+    let path = mjq_core::data_dir().join(mjq_core::DB_FILE_NAME);
+    // Le hub doit toujours démarrer : si la base est inaccessible, on continue
+    // sur une base en mémoire (catalogue d'exemple, rien n'est enregistré).
+    let core = Arc::new(Core::open(Hal::new(kind), &path).unwrap_or_else(|err| {
+        eprintln!(
+            "mjqbe : base {} inutilisable ({err}). Base en mémoire pour cette session.",
+            path.display()
+        );
+        Core::new(Hal::new(kind))
+    }));
     let info = core.info();
     eprintln!(
         "{} {} démarre (MJQ_HAL={})",

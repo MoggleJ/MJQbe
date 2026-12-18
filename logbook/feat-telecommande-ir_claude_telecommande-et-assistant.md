@@ -43,3 +43,10 @@
 - **Point d'attention** : j'enregistre `Arc<Core>` dans Tauri (le serveur d'API en a besoin) alors que `launch.rs` lisait `State<Core>` : cela compilait mais aurait paniqué au lancement. `launch.rs` lit maintenant `State<Arc<Core>>` (seule modification de leur fichier, 3 lignes).
 - Locales : fichier de `dev` + ma clé `remote`. `Cargo.lock` : version de `dev`.
 - **Tests après fusion** : clippy `-D warnings`, `cargo test --workspace` (hal 20, core 41, api 5), svelte-check, vitest (56), `i18n:check` OK. Application Tauri non lancée ici (pas d'écran).
+
+### 2026-12-18 · fusion de `dev` (#61 catalogue SQLite) — conflits
+- Lu : `logbook/feat-sqlite-catalogue_*` et `feat-base-sqlite_*` (`Core` possède maintenant `Db`, `Core::open(hal, path)`, `data_dir()`, route `/api/v1/catalog`).
+- **`mjq-core`** : `Core` = `hal`, `features`, `db` (eux) + `store` et `remote` (moi). Un seul `data_dir()` (le leur) ; ma copie dans `store.rs` est supprimée. `Core::open` place réglages et télécommande dans le dossier de la base. `Core::new` reste en mémoire pour le catalogue, avec `with_data_dir` pour mes tests.
+- **`mjq-api`** : routes `catalog` et `remote/wizard/network` conservées ensemble. **`src-tauri`** : leur ouverture de base avec repli en mémoire, enveloppée dans `Arc` (nécessaire au serveur d'API et à `launch.rs`).
+- Doc : mes lignes `R-C1…R-C6` et leur `CAT-C1`, rien retiré ; `R-C1` précise que mes réglages restent hors de la base.
+- **Tests après fusion** : clippy `-D warnings`, `cargo test --workspace` (hal 20, core 49, api 6), svelte-check, vitest (56), `i18n:check` OK.

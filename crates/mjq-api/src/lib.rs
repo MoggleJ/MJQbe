@@ -15,6 +15,7 @@ use axum::{
     extract::State,
     routing::{get, post},
 };
+use mjq_core::catalog::Catalog;
 use mjq_core::feature::{FeatureManifest, Permission};
 use mjq_core::features::remote::{Action, RemoteError, RemoteStatus, SessionView};
 use mjq_core::features::supervision::Health;
@@ -90,6 +91,7 @@ pub fn router(core: Arc<Core>) -> Router {
         .route("/api/v1/features/remote/simulate", post(remote_simulate))
         .route("/api/v1/network", get(network))
         .route("/api/v1/wizard", get(wizard_get).post(wizard_set))
+        .route("/api/v1/catalog", get(catalog))
         .route(
             "/api/v1/features/supervision/health",
             get(supervision_health),
@@ -193,6 +195,15 @@ async fn wizard_set(
         .set("wizard_done", body.done.into())
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     Ok(Json(body))
+}
+
+/// Catalogue d'apps, au format `Catalog` de `ui/src/lib/catalog/types.ts`.
+/// Catégories et favoris personnels : avec les comptes (#12).
+async fn catalog(State(core): State<Arc<Core>>) -> Result<Json<Catalog>, StatusCode> {
+    core.catalog().map(Json).map_err(|err| {
+        eprintln!("mjq-api : lecture du catalogue impossible : {err}");
+        StatusCode::INTERNAL_SERVER_ERROR
+    })
 }
 
 async fn health(State(core): State<Arc<Core>>) -> Json<AppInfo> {
@@ -354,5 +365,21 @@ mod tests {
         assert_eq!(json["level"], "ok");
         assert!(json["memory"]["used_percent"].as_f64().unwrap() > 0.0);
         assert_eq!(json["services"][0]["name"], "mjqbe");
+    }
+
+    #[tokio::test]
+    async fn catalog_returns_sample_apps() {
+        let core = Arc::new(Core::new(Hal::new(HalKind::Mock)));
+        let response = router(core)
+            .oneshot(Request::get("/api/v1/catalog").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = to_bytes(response.into_body(), 64 * 1024).await.unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(json["apps"].as_array().unwrap().len(), 10);
+        assert_eq!(json["apps"][0]["id"], "netflix");
+        assert_eq!(json["apps"][0]["logo"]["kind"], "brand");
+        assert_eq!(json["categories"][0]["id"], "streaming");
     }
 }
