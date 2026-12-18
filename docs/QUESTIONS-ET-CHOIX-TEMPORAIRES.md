@@ -42,3 +42,15 @@
 | H-C6 | Sans lanceur installé (#9 pas encore fusionné), « Ouvrir » affiche un écran « Ouverture de… » ; Retour ou Accueil ramène à la tuile. | Permet de tester le parcours complet dès maintenant. | #7 #9 |
 | H-C7 | Rangée « Pour vous » : 4 cartes factices hors ligne, avec la mention « Exemples hors ligne ». | Vraie source en cache en M6 (#28). | #7 #28 |
 | H-C8 | Accueil = fonctionnalité `home` (ordre 0, mode TV) via le point d'extension ; le menu latéral actuel de la coque reste en place jusqu'au tiroir de #11. | Pas de doublon avec le fil du menu latéral. | #7 #11 |
+
+## Fonctionnalités Majordome (`docs/majordome-fonctionnalites.md`)
+
+| # | Choix temporaire ou question | Réf. |
+|---|---|---|
+| MJ-C1 | « Démarrer MJQbe » = prise dédiée au hub (cycle ou allumage) + sondage de `state` ; jamais la multiprise de la TV. | #24 #25 |
+| MJ-C2 | Noms d'actions YAML du Majordome inventés (format réel non fixé). | #25 |
+| MJ-C3 | Épinglage de l'AC MJQbe préféré à celui de la feuille (renouvellement automatique). | #48 |
+| MJ-C4 | Arrêt propre à distance repoussé en v2, désactivé par défaut. | — |
+| MJ-Q1 | Le BOX-3 gère-t-il mTLS et l'épinglage d'AC ? Mémoire pour une 2e connexion TLS ? | #48 |
+| MJ-Q2 | Le hub a-t-il une prise dédiée libre, ou reste-t-il alimenté en continu ? | — |
+| MJ-Q3 | Saisie du code à 6 chiffres : écran du BOX-3 ou voix ? | #24 |
