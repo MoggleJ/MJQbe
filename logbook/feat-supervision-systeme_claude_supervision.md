@@ -31,3 +31,8 @@
 - **Tests** : `cargo test --workspace` OK (HAL 9, core 11, API 3 + autres), clippy `-D warnings` OK, `npm run check` OK, `npm test` 19 OK, `npm run i18n:check` OK. Sur ce PC : valeurs du backend linux cohérentes avec `free -k` (total 16 473 128 Kio, disponible 15 913 420 vs 15 913 460) et `df -Pk /` (264 212 084 / 15 370 824 vs 15 370 828 Kio).
 - **Problèmes** : `i18n:check` a refusé le texte en dur « °C » : unité déplacée dans `formatTemperature`.
 - **Non vérifié** : coût CPU de la page < 2 % (le serveur n'est pas encore démarré, #14) ; rendu visuel réel ; protection admin de la route (#14, #19).
+
+### 2026-12-18 · fusion de `dev` (conflit)
+- `dev` avait avancé (PR #50, accueil MJTV, fonctionnalité `home`). Conflit dans `crates/mjq-core/src/features/mod.rs` : les deux branches ajoutaient un module et une ligne d'enregistrement.
+- **Résolution** : garder les deux (`home` et `supervision`), ordre alphabétique. Aucune modification de code de l'autre fil.
+- **Tests après fusion** : clippy `-D warnings`, `cargo test --workspace`, `npm run check`, `npm test` (39), `i18n:check` : OK.

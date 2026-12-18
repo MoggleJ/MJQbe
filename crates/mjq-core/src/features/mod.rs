@@ -2,9 +2,11 @@
 //! crate à part si elle grossit) + son dossier `ui/src/features/<id>/`.
 
 mod about;
+mod home;
 pub mod supervision;
 
 pub use about::About;
+pub use home::Home;
 pub use supervision::Supervision;
 
 use crate::feature::{FeatureRegistry, RegistryError};
@@ -13,6 +15,7 @@ use crate::feature::{FeatureRegistry, RegistryError};
 /// ajouter dans le cœur pour une nouvelle fonctionnalité.
 pub fn register_builtin(registry: &mut FeatureRegistry) -> Result<(), RegistryError> {
     registry.register(About)?;
+    registry.register(Home)?;
     registry.register(Supervision)?;
     Ok(())
 }

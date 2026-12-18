@@ -1,0 +1,42 @@
+{
+  "title": "Accueil",
+  "search": {
+    "label": "Rechercher une application",
+    "placeholder": "Rechercher une app…",
+    "results": "Résultats",
+    "none": "Aucune application trouvée."
+  },
+  "filter": {
+    "label": "Catégories",
+    "all": "Toutes",
+    "favorites": "Favoris"
+  },
+  "sections": {
+    "favorites": "Favoris",
+    "allApps": "Toutes les applications",
+    "forYou": "Pour vous",
+    "forYouNote": "Exemples hors ligne en attendant la vraie source"
+  },
+  "favorites": {
+    "empty": "Aucun favori pour l'instant. Choisissez une app puis « Ajouter aux favoris ».",
+    "add": "Ajouter aux favoris",
+    "remove": "Retirer des favoris",
+    "badge": "Favori"
+  },
+  "actions": {
+    "bar": "Application choisie",
+    "open": "OK · Ouvrir",
+    "noneSelected": "Aucune app choisie"
+  },
+  "tags": {
+    "new": "Nouveauté",
+    "live": "En direct",
+    "old": "À redécouvrir"
+  },
+  "launch": {
+    "opening": "Ouverture de {name}…",
+    "notReady": "Le lancement des apps arrive bientôt. La touche Accueil ou Retour ramène ici.",
+    "back": "Retour à l'accueil"
+  },
+  "uncategorized": "Sans catégorie"
+}

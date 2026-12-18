@@ -20,3 +20,26 @@
 | C7 | Supervision : seuils en constantes (RAM 75/90 %, CPU 70/90 %, température 70/80 °C, disque 80/90 %) ; route API non protégée tant que #14 et #19 ne sont pas là (serveur pas encore démarré). | Dépendances détenues par d'autres fils. | #21 |
 | C8 | Un Log Book par branche dans `logbook/` (skill agile) ; M0 rattrapé après coup. | Demande de Jade (skills). | — |
 | C6 | PKI personnelle, certificats client et renouvellement automatique des certificats serveur : traités par un fil séparé (demande de Jade). | Hors périmètre du socle M0. | — |
+
+## Accueil MJTV et navigation (#7, #8)
+
+### Questions ouvertes
+
+| # | Question | Contexte |
+|---|---|---|
+| H-Q1 | Les favoris doivent-ils aussi apparaître dans « Toutes les applications » (doublon), comme dans la maquette ? | Gardé comme la maquette : rangée Favoris en haut + étoile sur la tuile dans la grille. |
+| H-Q2 | Quelle touche de télécommande pour ajouter un favori sans passer par la barre du bas (ex. touche couleur, appui long sur OK) ? | Pour l'instant : choisir l'app, descendre sur « ★ Ajouter aux favoris ». À trancher avec la calibration IR (#22). |
+| H-Q3 | Barre de recherche toujours visible en haut, ou bouton qui ouvre un grand champ (maquette) ? | Choix H-C3 ci-dessous ; facile à inverser. |
+
+### Choix temporaires
+
+| # | Choix | Pourquoi | Réf. |
+|---|---|---|---|
+| H-C1 | Catalogue d'exemple embarqué dans l'UI (`ui/src/lib/catalog/sample.ts`), même contenu que la maquette. Remplacé par l'API `/api/v1/catalog` de #6 via `setCatalogSource`. | #6 avance en parallèle ; le contrat de données est commun (`ui/src/lib/catalog/types.ts`). | #7 #6 |
+| H-C2 | Favoris et apparence (grille/liste, taille d'icônes) stockés dans `localStorage`. | Pas encore de comptes ni de réglages par utilisateur ; passeront dans SQLite avec #12. | #7 #10 |
+| H-C3 | Champ de recherche toujours visible en haut de l'accueil, focalisé au démarrage : on tape directement. | Plus rapide au clavier ; filtre au fil de la frappe, sans accents ni casse. | #7 |
+| H-C4 | Touches : flèches, Entrée/Espace = OK, Échap/Retour arrière = Retour, Origine/F1 = Accueil. Dans un champ de texte, Espace, Retour arrière et ←/→ (hors bord) gardent leur effet de saisie. | La télécommande IR arrivera comme touches clavier (#22) : une seule couche d'entrée (`ui/src/lib/nav`). | #8 |
+| H-C5 | Navigation spatiale maison (≈100 lignes, testée), sans bibliothèque. Zones `data-nav-section` : on cherche d'abord un voisin dans la zone courante. | Léger pour le Pi 4 2 Go ; évite que la barre du bas « vole » le focus aux rangées sous le pli. | #8 |
+| H-C6 | Sans lanceur installé (#9 pas encore fusionné), « Ouvrir » affiche un écran « Ouverture de… » ; Retour ou Accueil ramène à la tuile. | Permet de tester le parcours complet dès maintenant. | #7 #9 |
+| H-C7 | Rangée « Pour vous » : 4 cartes factices hors ligne, avec la mention « Exemples hors ligne ». | Vraie source en cache en M6 (#28). | #7 #28 |
+| H-C8 | Accueil = fonctionnalité `home` (ordre 0, mode TV) via le point d'extension ; le menu latéral actuel de la coque reste en place jusqu'au tiroir de #11. | Pas de doublon avec le fil du menu latéral. | #7 #11 |
