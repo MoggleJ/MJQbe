@@ -1,0 +1,26 @@
+{
+  "title": "Apparence",
+  "theme": "Thème de couleur",
+  "textSize": "Taille du texte",
+  "iconSize": "Taille des icônes",
+  "layout": "Disposition des applications",
+  "grid": "Grille",
+  "list": "Liste",
+  "sizeS": "Petit",
+  "sizeM": "Moyen",
+  "sizeL": "Grand",
+  "sizeXL": "Très grand",
+  "reset": "Rétablir les valeurs par défaut",
+  "themes": {
+    "nuit": "Nuit",
+    "ardoise": "Ardoise",
+    "ocean": "Océan",
+    "foret": "Forêt",
+    "violet": "Violet",
+    "rubis": "Rubis",
+    "ambre": "Ambre",
+    "clair": "Clair",
+    "sable": "Sable",
+    "contraste": "Contraste élevé"
+  }
+}
