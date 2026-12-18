@@ -104,3 +104,7 @@
 - **C-PS4-2** : toute PS4 trouvée est affichée ; l'enregistrement par `host-id` (Paramètres › Appareils) et le rouge « introuvable » viendront avec #18/#19.
 - **C-PS4-3** : le branchement dans la zone « Connecté » du menu reste à faire par le fil du menu (`lib/ps4/toStatusItem` fourni).
 
+
+| R-C7 | Assistant : étapes Serveur, Majordome (association) et Compte administrateur affichent une information et se passent. | Leurs backends arrivent avec M5 et #12 ; l'assistant est utilisable dès maintenant. | #23 |
+| R-C8 | Si le cœur ne répond pas au démarrage, le hub ouvre MJTV sans assistant. | Le hub ne doit jamais être bloqué par l'assistant. | #23 |
+| R-C9 | Bouton « Relancer l'assistant » dans la page Télécommande, sans contrôle de rôle. | Réservé à l'admin quand les comptes existeront (#12, #19). | #23 |

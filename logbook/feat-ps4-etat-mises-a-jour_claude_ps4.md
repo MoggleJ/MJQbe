@@ -31,3 +31,9 @@
 - `dev` a reçu la PR #57 (télécommande IR, fil IR) : conflits dans `crates/mjq-hal/src/lib.rs`, `crates/mjq-api/{Cargo.toml,src/lib.rs}`, `ui/locales/{fr,en}.json`. Logbook lu : `feat-telecommande-ir` ajoute `ir`/`network` au `Hal`, un serveur `serve()` avec CORS dans l'API et un bloc `remote` dans les textes.
 - **Résolution** : garder tous les ajouts des deux côtés. `Hal` : champs `ir`, `network`, `processes` de `dev` + mon champ `ps4` (aussi dans `Hal::custom`, avec une découverte vide). API : code de `dev` conservé, ma route `/api/v1/devices` inchangée. Textes : fichiers de `dev` repris puis mon bloc `ps4` rajouté par script JSON (aucune clé de l'autre fil supprimée).
 - **Tests après fusion** : clippy `-D warnings`, `cargo test --workspace` (90), `npm run check`, `npm test` (60), `i18n:check` : OK.
+
+### 2026-12-18 · deuxième fusion de `dev` (PR #62, assistant)
+- Conflits : `ui/locales/{fr,en}.json` (bloc `wizard` de l'autre fil, même fin de fichier que mon bloc `ps4`) et `docs/QUESTIONS-ET-CHOIX-TEMPORAIRES.md` (sections ajoutées en fin de fichier).
+- **Résolution** : fichiers de textes de `dev` repris puis bloc `ps4` rajouté par script (rien supprimé chez l'autre fil) ; questions : les deux sections conservées. Tests : 90 Rust, 62 Vitest, svelte-check, i18n, clippy : OK.
+- **Erreur de ma part** : j'ai fermé l'issue #29 avant que la PR soit fusionnée (la fusion a été refusée pour conflit). Issue rouverte aussitôt ; je ne la fermerai qu'après la fusion réelle.
+- **Leçon / suggestion** : les conflits viennent du fait que tous les fils ajoutent leur bloc à la fin des mêmes `ui/locales/*.json`. À éviter : mettre les textes d'une fonctionnalité dans son propre dossier (`ui/src/features/<id>/locales/`).
