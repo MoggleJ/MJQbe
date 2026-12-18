@@ -9,6 +9,7 @@ license.workspace = true
 [dependencies]
 serde.workspace = true
 thiserror.workspace = true
+toml = { version = "0.9", default-features = false, features = ["parse", "serde", "std"] }
 
 [lints]
 workspace = true
