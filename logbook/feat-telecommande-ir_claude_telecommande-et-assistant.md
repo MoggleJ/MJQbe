@@ -16,3 +16,8 @@
 - **Décisions** : touches d'alimentation retirées de toute keymap (hors périmètre, et `KEY_POWER` éteindrait le hub) ; OK/Retour/Accueil normalisés en Entrée/Échap/`KEY_HOMEPAGE`.
 - **Tests** : `cargo test -p mjq-hal -p mjq-core -p mjq-api` OK ; clippy `-D warnings` OK sur tout le workspace.
 - **Problèmes** : le fil a été interrompu (limite d'usage) ; travail repris le 2026-12-18 sur ordre de Jade.
+
+### 2026-12-18 — Interface de réglage de la télécommande (#22)
+- **Fait** : client d'API (`ui/src/lib/api`), composant `RemoteSetup` (écoute, profil proposé, apprentissage, récapitulatif, erreurs), fonctionnalité `remote` dans le menu, navigation provisoire aux flèches, route `/api/v1/network`, exemple `cargo run -p mjq-api --example serve`.
+- **Tests** : vitest 16 OK, svelte-check 0 erreur, `npm run i18n:check` OK. Vérification bout en bout avec Playwright (API mock + Vite) : première touche → « Samsung reconnue » → OK → keymap `ir/mjqbe.toml` écrite, aucune erreur console.
+- **Non vérifié** : `MJQ_HAL=linux` avec un vrai récepteur (voir Q3, Q4).

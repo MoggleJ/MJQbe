@@ -87,6 +87,7 @@ pub fn router(core: Arc<Core>) -> Router {
         .route("/api/v1/features/remote/action", post(remote_action))
         .route("/api/v1/features/remote/cancel", post(remote_cancel))
         .route("/api/v1/features/remote/simulate", post(remote_simulate))
+        .route("/api/v1/network", get(network))
         .route("/api/v1/wizard", get(wizard_get).post(wizard_set))
         .layer(middleware::from_fn(cors))
         .with_state(core)
@@ -153,6 +154,10 @@ async fn remote_simulate(
         .simulate(body.button)
         .map(|()| StatusCode::NO_CONTENT)
         .map_err(|e| (StatusCode::NOT_IMPLEMENTED, e.to_string()))
+}
+
+async fn network(State(core): State<Arc<Core>>) -> Json<Vec<mjq_hal::network::NetworkInterface>> {
+    Json(core.hal().network().interfaces())
 }
 
 #[derive(Serialize, Deserialize)]
