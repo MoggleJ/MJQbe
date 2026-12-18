@@ -21,6 +21,7 @@
   import { locale, t } from '../../lib/i18n/index.svelte';
   import { launchApp } from '../../lib/launcher';
   import { focusFirst, onRemote } from '../../lib/nav';
+  import MenuButton from '../../lib/menu/MenuButton.svelte';
   import AppLogo from './AppLogo.svelte';
   import AppTile from './AppTile.svelte';
   import ForYouCard from './ForYouCard.svelte';
@@ -111,6 +112,7 @@
 
 <div class="home" bind:this={root}>
   <header data-nav-section>
+    <MenuButton />
     <span class="brand">MJTV</span>
     <label class="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
