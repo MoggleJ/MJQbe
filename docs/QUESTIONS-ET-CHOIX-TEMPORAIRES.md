@@ -19,6 +19,8 @@
 | C4 | Édition Rust 2024, Tauri 2.13, Svelte 5.61, Vite 8, TypeScript 6. | Versions stables les plus récentes au 14/12/2026. | #41 |
 | C5 | `npm run dev` lance Tauri via la CLI npm (pas besoin de `cargo tauri`). | Un seul prérequis de moins pour un non-dev. | #41 |
 | C6 | PKI personnelle, certificats client et renouvellement automatique des certificats serveur : traités par un fil séparé (demande de Jade). | Hors périmètre du socle M0. | — |
+| C7 | Apparence : réglages dans `localStorage` (clé `mjqbe.appearance`), thèmes définis par `data-theme` sur `<html>`. Tailles de texte 0,9 / 1 / 1,2 / 1,4. Les 10 noms/couleurs de thèmes sont de ma proposition. | Comptes et base pas encore là ; à Jade de valider palettes et noms. Passera par utilisateur avec #6/#12. | #10 |
+
 
 ## Accueil MJTV et navigation (#7, #8)
 
@@ -43,6 +45,7 @@
 | H-C7 | Rangée « Pour vous » : 4 cartes factices hors ligne, avec la mention « Exemples hors ligne ». | Vraie source en cache en M6 (#28). | #7 #28 |
 | H-C8 | Accueil = fonctionnalité `home` (ordre 0, mode TV) via le point d'extension ; le menu latéral actuel de la coque reste en place jusqu'au tiroir de #11. | Pas de doublon avec le fil du menu latéral. | #7 #11 |
 
+
 ## Lancement des apps et retour à l'accueil (#9)
 
 ### Questions ouvertes
@@ -63,3 +66,15 @@
 | L-C4 | Mémoire mesurée en PSS (`smaps_rollup`) sur tout le groupe de processus ; arrêt par SIGTERM puis SIGKILL après 1,5 s. | La somme des RSS compte plusieurs fois les pages partagées de Chromium. | #9 |
 | L-C5 | Un seul Chromium à la fois ; un nouveau lancement ferme le précédent. | Pi 4 2 Go. | #9 |
 | L-C6 | `launcher` est enregistré côté Rust (manifeste) sans page côté UI ; son code UI est dans `ui/src/lib/launcher/`. | Il n'a pas d'écran propre : c'est un service utilisé par l'accueil. | #9 |
+
+## Fonctionnalités Majordome (`docs/majordome-fonctionnalites.md`)
+
+| # | Choix temporaire ou question | Réf. |
+|---|---|---|
+| MJ-C1 | « Démarrer MJQbe » = prise dédiée au hub (cycle ou allumage) + sondage de `state` ; jamais la multiprise de la TV. | #24 #25 |
+| MJ-C2 | Noms d'actions YAML du Majordome inventés (format réel non fixé). | #25 |
+| MJ-C3 | Épinglage de l'AC MJQbe préféré à celui de la feuille (renouvellement automatique). | #48 |
+| MJ-C4 | Arrêt propre à distance repoussé en v2, désactivé par défaut. | — |
+| MJ-Q1 | Le BOX-3 gère-t-il mTLS et l'épinglage d'AC ? Mémoire pour une 2e connexion TLS ? | #48 |
+| MJ-Q2 | Le hub a-t-il une prise dédiée libre, ou reste-t-il alimenté en continu ? | — |
+| MJ-Q3 | Saisie du code à 6 chiffres : écran du BOX-3 ou voix ? | #24 |

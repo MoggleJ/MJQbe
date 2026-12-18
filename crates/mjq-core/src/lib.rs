@@ -4,6 +4,7 @@
 //! couche matériel. La base SQLite, les comptes et le catalogue arrivent aux
 //! jalons suivants (issue #6 et après).
 
+pub mod db;
 pub mod feature;
 pub mod features;
 

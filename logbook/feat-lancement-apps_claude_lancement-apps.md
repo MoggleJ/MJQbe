@@ -25,3 +25,12 @@
 - **Mémoire mesurée** (Chromium kiosque sur une page vide, x86, Xvfb, 11 processus) : RSS cumulé 1 250 Mio (surestimé), **PSS ≈ 430 Mio** ; groupe entièrement arrêté ~1,1 s après SIGTERM. À refaire sur le Pi 4.
 - **Non vérifié** : la fenêtre Tauri `web` n'a pas pu être lancée ici (pas d'écran avec WebKitGTK) ; compilation et clippy passent, test manuel à faire sur le PC de Jade.
 - **Problèmes** : `process_group(0)` + `kill -- -PGID` pour éviter `unsafe` (interdit par le workspace).
+
+### 2026-12-18 — Fusion de `dev` dans la branche (demande de Jade)
+
+- **Pourquoi** : `dev` a avancé (accueil, base SQLite #53, apparence #54, fonctionnalités Majordome) pendant le développement de #9.
+- **Conflits** (lus avec les Log Books `feat-base-sqlite` et `feat-mjtv-accueil`) :
+  - `crates/mjq-core/Cargo.toml` : #53 ajoute `rusqlite`, #9 ajoute `thiserror` : les deux dépendances sont gardées.
+  - `docs/QUESTIONS-ET-CHOIX-TEMPORAIRES.md` : sections ajoutées en fin de fichier par #9 et par le fil Majordome : les deux sont gardées, sans rien supprimer.
+- **Méthode** : `git merge origin/dev` (pas de réécriture d'historique, branche déjà poussée).
+- **Vérification après fusion** : clippy -D warnings OK ; Rust 2+19+7 tests OK ; svelte-check 0 erreur ; vitest 43 OK ; i18n OK.
