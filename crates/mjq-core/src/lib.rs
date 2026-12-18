@@ -6,6 +6,7 @@
 
 pub mod accounts;
 pub mod activity;
+pub mod catalog;
 pub mod clock;
 pub mod db;
 pub mod feature;
