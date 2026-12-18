@@ -4,10 +4,12 @@
 mod about;
 mod home;
 pub mod remote;
+pub mod supervision;
 
 pub use about::About;
 pub use home::Home;
 pub use remote::Remote;
+pub use supervision::Supervision;
 
 use crate::feature::{FeatureRegistry, RegistryError};
 
@@ -17,5 +19,6 @@ pub fn register_builtin(registry: &mut FeatureRegistry) -> Result<(), RegistryEr
     registry.register(About)?;
     registry.register(Home)?;
     registry.register(Remote)?;
+    registry.register(Supervision)?;
     Ok(())
 }

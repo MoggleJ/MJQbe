@@ -1,0 +1,22 @@
+{
+  "title": "Monitoring",
+  "heading": "Hub health",
+  "memory": "Memory",
+  "cpu": "Processor",
+  "temperature": "Temperature",
+  "disk": "Disk",
+  "services": "Services",
+  "level": {
+    "ok": "Normal",
+    "warn": "Watch",
+    "crit": "Critical"
+  },
+  "state": {
+    "active": "Active",
+    "inactive": "Stopped",
+    "failed": "Failed",
+    "unknown": "Not installed"
+  },
+  "unavailable": "Monitoring is unavailable right now.",
+  "loading": "Measuring…"
+}

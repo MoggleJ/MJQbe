@@ -21,3 +21,12 @@
 - **Fait** : client d'API (`ui/src/lib/api`), composant `RemoteSetup` (écoute, profil proposé, apprentissage, récapitulatif, erreurs), fonctionnalité `remote` dans le menu, navigation provisoire aux flèches, route `/api/v1/network`, exemple `cargo run -p mjq-api --example serve`.
 - **Tests** : vitest 16 OK, svelte-check 0 erreur, `npm run i18n:check` OK. Vérification bout en bout avec Playwright (API mock + Vite) : première touche → « Samsung reconnue » → OK → keymap `ir/mjqbe.toml` écrite, aucune erreur console.
 - **Non vérifié** : `MJQ_HAL=linux` avec un vrai récepteur (voir Q3, Q4).
+
+### 2026-12-18 · fusion de `dev` (conflits) — lus dans les Log Books des autres branches
+- `dev` avait reçu #53 (SQLite), #54 (apparence), #56 (supervision), voir `logbook/feat-base-sqlite_*`, `feat-supervision-systeme_*`, `feat-apparence-themes_*`.
+- **`mjq-hal`** : la supervision (#56) a étendu `SystemInfo` (`health()`, `LinuxSystem::new()`, état CPU) dans `linux/mod.rs` et `mock/mod.rs`, que j'avais déplacés en `system.rs`. Résolution : le code de supervision est repris tel quel dans `linux/system.rs` et `mock/system.rs` ; mes `mod.rs` ne font que déclarer les modules ; `Hal::new` appelle `LinuxSystem::new()`.
+- **`mjq-core`** : `features/mod.rs`, garder `home`, `remote`, `supervision` ; `Cargo.toml` : `rusqlite` (#53) et `serde_json` (le mien).
+- **`mjq-api`** : les deux jeux de routes sont conservés (`supervision/health` et `remote/*`), le CORS s'applique à tout ; test de supervision conservé via `test_core`.
+- **Doc** : mes choix renumérotés `R-C1` à `R-C6` et `R-Q1`, `R-Q2` pour ne pas entrer en collision avec les `C7`, `C8` des autres.
+- **Cargo.lock** : version de `dev`, régénérée par cargo.
+- **Tests après fusion** : `cargo clippy --workspace -D warnings`, `cargo test --workspace` (hal 17, core 34, api 5), `npm run check`, `npm test` (45), `i18n:check` : OK.

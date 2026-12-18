@@ -6,27 +6,29 @@
 
 | # | Question | Contexte |
 |---|---|---|
-| Q1 | Peut-on fusionner moi-même les PR vers `dev` quand la CI est verte ? | Le workflow Git de Jade ne l'interdit pas pour `dev`, mais je n'ai pas reçu de « fusionne » explicite. En attendant, je n'ai rien fusionné (voir C1). |
 | Q2 | Distribution Linux de votre PC de dev (Debian/Ubuntu, Fedora, Arch) ? | Le README donne les trois ; la CI tourne sur Ubuntu 24.04. |
-| Q3 | Les codes de la table de marques intégrée (Samsung, LG, Sony, Philips) sont-ils bons sur vos vraies télécommandes ? | Écrits d'après les codes NEC/RC-6/SIRC usuels, non testés sur du matériel. Marque non reconnue = apprentissage touche par touche, donc rien de bloquant. Voir `crates/mjq-core/src/features/remote/brands.rs`. | 
-| Q4 | Quelle télécommande utiliserez-vous (marque, modèle) et quel récepteur sur le PC de dev ? | Pour valider `MJQ_HAL=linux` avec `ir-keytable` sur du vrai matériel. |
+| R-Q1 | Les codes de la table de marques intégrée (Samsung, LG, Sony, Philips) sont-ils bons sur vos vraies télécommandes ? | Écrits d'après les codes NEC/RC-6/SIRC usuels, non testés sur du matériel. Marque non reconnue = apprentissage touche par touche, donc rien de bloquant. Voir `crates/mjq-core/src/features/remote/brands.rs`. | 
+| R-Q2 | Quelle télécommande utiliserez-vous (marque, modèle) et quel récepteur sur le PC de dev ? | Pour valider `MJQ_HAL=linux` avec `ir-keytable` sur du vrai matériel. |
 
 ## Choix temporaires
 
 | # | Choix | Pourquoi | Réf. |
 |---|---|---|---|
-| C1 | PR **empilées** (#41 → #42 → #43), toutes avec base `dev`, sans fusion. | Pas d'accord explicite pour fusionner ; les branches dépendent les unes des autres. Les diffs se réduisent à mesure des fusions. | #41 #42 #43 |
+| C1 | PR vers `dev` fusionnées par Claude une fois la CI verte (accord de Jade du 15/12). Jamais vers `main`. | Décision de Jade. | #41 #42 #43 |
 | C2 | Fonctionnalités modulaires : trait `Feature` côté Rust + dossier `ui/src/features/<id>/` découvert automatiquement. | Demande de Jade : ajout de fonctionnalités sans toucher au cœur. | #41 |
 | C3 | Langue stockée dans `localStorage` pour l'instant. | La base et les réglages utilisateur n'existent pas encore. | #42 |
 | C4 | Édition Rust 2024, Tauri 2.13, Svelte 5.61, Vite 8, TypeScript 6. | Versions stables les plus récentes au 14/12/2026. | #41 |
 | C5 | `npm run dev` lance Tauri via la CLI npm (pas besoin de `cargo tauri`). | Un seul prérequis de moins pour un non-dev. | #41 |
+| C7 | Supervision : seuils en constantes (RAM 75/90 %, CPU 70/90 %, température 70/80 °C, disque 80/90 %) ; route API non protégée tant que #14 et #19 ne sont pas là (serveur pas encore démarré). | Dépendances détenues par d'autres fils. | #21 |
+| C8 | Un Log Book par branche dans `logbook/` (skill agile) ; M0 rattrapé après coup. | Demande de Jade (skills). | — |
 | C6 | PKI personnelle, certificats client et renouvellement automatique des certificats serveur : traités par un fil séparé (demande de Jade). | Hors périmètre du socle M0. | — |
-| C7 | Réglages dans `settings.json` (dossier de données), pas encore en SQLite. | La base arrive avec #6 ; `wizard_done` migrera vers `system_settings`. | #22 #23 |
-| C8 | L'application démarre l'API sur 127.0.0.1:8080 (CORS limité à la boucle locale) pour que l'UI parle au cœur. | Le vrai serveur (LAN, sessions, TLS) est #14 ; ce démarrage sera remplacé. | #22 |
-| C9 | Touches d'alimentation (`KEY_POWER`…) retirées de toutes les keymaps. | Périmètre : pas de contrôle d'alimentation, et `KEY_POWER` éteindrait le Pi. | #22 |
-| C10 | Touches obligatoires pour naviguer : haut, bas, gauche, droite, OK, retour. Accueil et volume facultatifs (OK les passe). | Évite de bloquer l'apprentissage sur une télécommande sans touche Accueil. | #22 |
-| C11 | Réglage annulé et keymap rétablie si l'interface ne demande plus l'état pendant 15 s. | La télécommande ne doit jamais rester muette après un plantage de l'UI. | #22 |
-| C12 | Page de réglage de la télécommande ajoutée comme fonctionnalité `remote` du menu, en attendant Paramètres (#18). | #18 n'est pas encore fait ; la page sera déplacée en section de Paramètres. | #22 |
+| C7 | Apparence : réglages dans `localStorage` (clé `mjqbe.appearance`), thèmes définis par `data-theme` sur `<html>`. Tailles de texte 0,9 / 1 / 1,2 / 1,4. Les 10 noms/couleurs de thèmes sont de ma proposition. | Comptes et base pas encore là ; à Jade de valider palettes et noms. Passera par utilisateur avec #6/#12. | #10 |
+| R-C1 | Réglages dans `settings.json` (dossier de données), pas encore en SQLite. | La base arrive avec #6 ; `wizard_done` migrera vers `system_settings`. | #22 #23 |
+| R-C2 | L'application démarre l'API sur 127.0.0.1:8080 (CORS limité à la boucle locale) pour que l'UI parle au cœur. | Le vrai serveur (LAN, sessions, TLS) est #14 ; ce démarrage sera remplacé. | #22 |
+| R-C3 | Touches d'alimentation (`KEY_POWER`…) retirées de toutes les keymaps. | Périmètre : pas de contrôle d'alimentation, et `KEY_POWER` éteindrait le Pi. | #22 |
+| R-C4 | Touches obligatoires pour naviguer : haut, bas, gauche, droite, OK, retour. Accueil et volume facultatifs (OK les passe). | Évite de bloquer l'apprentissage sur une télécommande sans touche Accueil. | #22 |
+| R-C5 | Réglage annulé et keymap rétablie si l'interface ne demande plus l'état pendant 15 s. | La télécommande ne doit jamais rester muette après un plantage de l'UI. | #22 |
+| R-C6 | Page de réglage de la télécommande ajoutée comme fonctionnalité `remote` du menu, en attendant Paramètres (#18). | #18 n'est pas encore fait ; la page sera déplacée en section de Paramètres. | #22 |
 
 ## Accueil MJTV et navigation (#7, #8)
 
@@ -50,3 +52,15 @@
 | H-C6 | Sans lanceur installé (#9 pas encore fusionné), « Ouvrir » affiche un écran « Ouverture de… » ; Retour ou Accueil ramène à la tuile. | Permet de tester le parcours complet dès maintenant. | #7 #9 |
 | H-C7 | Rangée « Pour vous » : 4 cartes factices hors ligne, avec la mention « Exemples hors ligne ». | Vraie source en cache en M6 (#28). | #7 #28 |
 | H-C8 | Accueil = fonctionnalité `home` (ordre 0, mode TV) via le point d'extension ; le menu latéral actuel de la coque reste en place jusqu'au tiroir de #11. | Pas de doublon avec le fil du menu latéral. | #7 #11 |
+
+## Fonctionnalités Majordome (`docs/majordome-fonctionnalites.md`)
+
+| # | Choix temporaire ou question | Réf. |
+|---|---|---|
+| MJ-C1 | « Démarrer MJQbe » = prise dédiée au hub (cycle ou allumage) + sondage de `state` ; jamais la multiprise de la TV. | #24 #25 |
+| MJ-C2 | Noms d'actions YAML du Majordome inventés (format réel non fixé). | #25 |
+| MJ-C3 | Épinglage de l'AC MJQbe préféré à celui de la feuille (renouvellement automatique). | #48 |
+| MJ-C4 | Arrêt propre à distance repoussé en v2, désactivé par défaut. | — |
+| MJ-Q1 | Le BOX-3 gère-t-il mTLS et l'épinglage d'AC ? Mémoire pour une 2e connexion TLS ? | #48 |
+| MJ-Q2 | Le hub a-t-il une prise dédiée libre, ou reste-t-il alimenté en continu ? | — |
+| MJ-Q3 | Saisie du code à 6 chiffres : écran du BOX-3 ou voix ? | #24 |

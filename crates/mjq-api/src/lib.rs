@@ -17,6 +17,7 @@ use axum::{
 };
 use mjq_core::feature::{FeatureManifest, Permission};
 use mjq_core::features::remote::{Action, RemoteError, RemoteStatus, SessionView};
+use mjq_core::features::supervision::Health;
 use mjq_core::{AppInfo, Core};
 use mjq_hal::ir::MockButton;
 use serde::{Deserialize, Serialize};
@@ -89,8 +90,20 @@ pub fn router(core: Arc<Core>) -> Router {
         .route("/api/v1/features/remote/simulate", post(remote_simulate))
         .route("/api/v1/network", get(network))
         .route("/api/v1/wizard", get(wizard_get).post(wizard_set))
+        .route(
+            "/api/v1/features/supervision/health",
+            get(supervision_health),
+        )
         .layer(middleware::from_fn(cors))
         .with_state(core)
+}
+
+/// Santé du hub. TODO(#14, #19) : réserver à la session admin ; tant que le
+/// serveur n'écoute que sur 127.0.0.1 et n'est pas démarré, rien n'est exposé.
+async fn supervision_health(State(core): State<Arc<Core>>) -> Result<Json<Health>, StatusCode> {
+    core.health()
+        .map(Json)
+        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)
 }
 
 /// Une fonctionnalité qui expose des routes les ajoute ici, dans son propre
@@ -323,5 +336,23 @@ mod tests {
         assert!(r.headers().get("access-control-allow-origin").is_none());
         let body = to_bytes(r.into_body(), 1024).await.unwrap();
         assert_eq!(&body[..], br#"{"done":true}"#);
+    }
+
+    #[tokio::test]
+    async fn supervision_health_returns_levels() {
+        let response = router(test_core("supervision"))
+            .oneshot(
+                Request::get("/api/v1/features/supervision/health")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = to_bytes(response.into_body(), 8192).await.unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(json["level"], "ok");
+        assert!(json["memory"]["used_percent"].as_f64().unwrap() > 0.0);
+        assert_eq!(json["services"][0]["name"], "mjqbe");
     }
 }
