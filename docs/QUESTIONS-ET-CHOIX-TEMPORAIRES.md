@@ -19,6 +19,8 @@
 | C4 | Édition Rust 2024, Tauri 2.13, Svelte 5.61, Vite 8, TypeScript 6. | Versions stables les plus récentes au 14/12/2026. | #41 |
 | C5 | `npm run dev` lance Tauri via la CLI npm (pas besoin de `cargo tauri`). | Un seul prérequis de moins pour un non-dev. | #41 |
 | C6 | PKI personnelle, certificats client et renouvellement automatique des certificats serveur : traités par un fil séparé (demande de Jade). | Hors périmètre du socle M0. | — |
+| C7 | Apparence : réglages dans `localStorage` (clé `mjqbe.appearance`), thèmes définis par `data-theme` sur `<html>`. Tailles de texte 0,9 / 1 / 1,2 / 1,4. Les 10 noms/couleurs de thèmes sont de ma proposition. | Comptes et base pas encore là ; à Jade de valider palettes et noms. Passera par utilisateur avec #6/#12. | #10 |
+
 
 ## Accueil MJTV et navigation (#7, #8)
 
@@ -50,3 +52,15 @@
 | M2 | Mode bureau, Mode admin, Paramètres et Profil ramènent à l'accueil tant que ces écrans n'existent pas. « Mode admin » n'apparaît qu'avec la permission admin. | Écrans livrés par #12, #18 et MJDesktop. | #11 |
 | M3 | Statut « Connecté » alimenté par un échantillon (`status.svelte.ts`, `setStatus`) ; Majordome, serveur et PS4 masqués si non configurés. | L'API locale (#14) et les intégrations n'existent pas encore. | #11 |
 | M4 | Six astuces provisoires dans les traductions (`menu.tips.*`), zone de hauteur fixe (7,5 em, 4 lignes max). Vérifié stable à texte ×1,5 ; test visuel XL final à refaire avec #10. | Aucun texte d'aide codé en dur ; la zone ne déplace jamais un bouton. | #11 |
+
+## Fonctionnalités Majordome (`docs/majordome-fonctionnalites.md`)
+
+| # | Choix temporaire ou question | Réf. |
+|---|---|---|
+| MJ-C1 | « Démarrer MJQbe » = prise dédiée au hub (cycle ou allumage) + sondage de `state` ; jamais la multiprise de la TV. | #24 #25 |
+| MJ-C2 | Noms d'actions YAML du Majordome inventés (format réel non fixé). | #25 |
+| MJ-C3 | Épinglage de l'AC MJQbe préféré à celui de la feuille (renouvellement automatique). | #48 |
+| MJ-C4 | Arrêt propre à distance repoussé en v2, désactivé par défaut. | — |
+| MJ-Q1 | Le BOX-3 gère-t-il mTLS et l'épinglage d'AC ? Mémoire pour une 2e connexion TLS ? | #48 |
+| MJ-Q2 | Le hub a-t-il une prise dédiée libre, ou reste-t-il alimenté en continu ? | — |
+| MJ-Q3 | Saisie du code à 6 chiffres : écran du BOX-3 ou voix ? | #24 |

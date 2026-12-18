@@ -14,3 +14,7 @@
 - Tests : vitest 41/41 (dont 7 nouveaux), svelte-check 0 erreur, i18n:check OK, build OK. Test navigateur (Playwright, texte ×1,5) : positions des boutons identiques avant/après changement d'astuce ; Échap ferme le tiroir.
 - Problème : tableau JSON refusé par le type `Tree` → astuces en objet indexé.
 - Reste : rebase sur `dev` après fusion de #50 ; test visuel XL avec #10.
+
+## Intervention 2 — 2026-12-18
+- Objectif : résoudre le conflit de fusion avec `dev` (demande de Jade : suivre les logbooks).
+- Conflit : seulement `docs/QUESTIONS-ET-CHOIX-TEMPORAIRES.md` (sections ajoutées en fin de fichier par plusieurs branches). Résolution : conserver toutes les sections des deux côtés, sans rien supprimer ; code non touché.
