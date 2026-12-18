@@ -4,6 +4,9 @@
 //! couche matériel. La base SQLite, les comptes et le catalogue arrivent aux
 //! jalons suivants (issue #6 et après).
 
+pub mod accounts;
+pub mod activity;
+pub mod clock;
 pub mod db;
 pub mod feature;
 pub mod features;
@@ -50,13 +53,6 @@ impl Core {
         &self.features
     }
 
-    /// Santé du hub pour la supervision (seuils appliqués).
-    pub fn health(&self) -> Result<features::supervision::Health, mjq_hal::HalError> {
-        Ok(features::supervision::evaluate(
-            &self.hal.system().health()?,
-        ))
-    }
-
     /// Fonctionnalités visibles. Jalon M0 : aucun serveur, Majordome ni PS4
     /// n'est encore détecté, donc tout ce qui en dépend est masqué.
     pub fn visible_features(&self, permission: Permission) -> Vec<FeatureManifest> {
@@ -98,22 +94,5 @@ mod tests {
             .map(|m| m.id)
             .collect();
         assert!(ids.contains(&"about"));
-        // La supervision est réservée à l'admin.
-        assert!(!ids.contains(&"supervision"));
-        let admin: Vec<_> = core
-            .visible_features(Permission::Admin)
-            .iter()
-            .map(|m| m.id)
-            .collect();
-        assert!(admin.contains(&"supervision"));
-    }
-
-    #[test]
-    fn mock_health_is_ok() {
-        let core = Core::new(Hal::new(HalKind::Mock));
-        assert_eq!(
-            core.health().unwrap().level,
-            features::supervision::Level::Ok
-        );
     }
 }

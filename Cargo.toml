@@ -16,6 +16,8 @@ mjq-hal = { path = "crates/mjq-hal" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+argon2 = { version = "0.5", features = ["std"] }
+sha2 = "0.10"
 rusqlite = { version = "0.44", features = ["bundled"] }
 axum = { version = "0.8", default-features = false, features = ["json", "tokio", "http1"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

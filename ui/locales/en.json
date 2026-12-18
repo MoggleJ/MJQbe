@@ -10,37 +10,5 @@
     "label": "Language",
     "fr": "Français",
     "en": "English"
-  },
-  "menu": {
-    "tipLabel": "Tip",
-    "close": "Close menu",
-    "clock": "Time",
-    "tv": "TV mode",
-    "desktop": "Desktop mode",
-    "admin": "Admin mode",
-    "settings": "Settings",
-    "profile": "Profile",
-    "status": {
-      "title": "Connected",
-      "network": "Network",
-      "ir": "IR remote",
-      "majordome": "Majordome",
-      "server": "Home server",
-      "ps4": "PS4",
-      "state": {
-        "ok": "OK",
-        "warning": "Warning",
-        "error": "Unreachable",
-        "unconfigured": "Not configured"
-      }
-    },
-    "tips": {
-      "0": "Press Home on the remote to go back to the app list.",
-      "1": "Mark an app as favourite to find it first.",
-      "2": "Back closes this menu.",
-      "3": "Arrows move the selection, OK confirms.",
-      "4": "You can change the text size in Settings.",
-      "5": "Click this area to see another tip."
-    }
   }
 }
