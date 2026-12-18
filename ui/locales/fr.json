@@ -51,5 +51,52 @@
       "launch-failed": "L'application n'a pas pu démarrer. Réessayez ; si le problème continue, consultez le journal.",
       "close": "Fermer"
     }
+  },
+  "remote": {
+    "title": "Télécommande",
+    "unreachable": "Le cœur de MJQbe ne répond pas. Réessayez dans un instant.",
+    "no_receiver": "Aucun récepteur infrarouge détecté. Branchez-le puis rouvrez cette page.",
+    "current_profile": "Profil actuel : {name} ({keys} touches).",
+    "no_profile": "Aucune télécommande réglée pour l'instant.",
+    "simulated_hint": "Mode simulé : le clavier du PC joue la télécommande (flèches, Entrée, Échap, Début, + − M, espace pour une autre touche).",
+    "start": "Régler ma télécommande",
+    "redo": "Refaire le réglage",
+    "retry": "Réessayer",
+    "cancel": "Annuler",
+    "listening": "Appuyez sur n'importe quelle touche de votre télécommande",
+    "listening_hint": "MJQbe reconnaît la marque dès la première touche.",
+    "proposed": "Télécommande {brand} reconnue",
+    "proposed_hint": "Appuyez sur OK pour utiliser ce profil, ou sur une autre touche pour l'apprendre vous-même.",
+    "use_profile": "Utiliser ce profil",
+    "learn_instead": "Apprendre les touches",
+    "learning_progress": "Touche {done} sur {total} apprise",
+    "press_key": "Appuyez sur la touche {key}",
+    "optional_hint": "Facultatif : appuyez sur OK pour passer.",
+    "skip": "Passer",
+    "restart": "Recommencer",
+    "review": "Tout est appris",
+    "review_hint": "Appuyez sur OK pour enregistrer, ou sur Retour pour recommencer.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Télécommande prête.",
+    "failed": "Le réglage a échoué. Vérifiez le récepteur puis réessayez.",
+    "keys": {
+      "up": "Haut",
+      "down": "Bas",
+      "left": "Gauche",
+      "right": "Droite",
+      "ok": "OK",
+      "back": "Retour",
+      "home": "Accueil",
+      "volume_up": "Volume +",
+      "volume_down": "Volume −",
+      "mute": "Muet"
+    },
+    "notice": {
+      "already_used": "Cette touche sert déjà pour « {key} ». Choisissez-en une autre.",
+      "other_remote": "Cet appui vient d'une autre télécommande. Utilisez toujours la même.",
+      "required": "Cette touche est indispensable pour naviguer.",
+      "error": "Erreur : {message}"
+    }
   }
 }

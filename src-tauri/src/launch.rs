@@ -9,6 +9,7 @@
 //!   dont l'extension ferme la fenêtre sur Accueil. Un guetteur prévient MJTV
 //!   quand il s'est fermé.
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use mjq_core::Core;
@@ -63,7 +64,7 @@ impl CommandError {
 #[tauri::command]
 pub fn launch_app(
     app: AppHandle,
-    core: State<'_, Core>,
+    core: State<'_, Arc<Core>>,
     session: State<'_, AppSession>,
     request: LaunchRequest,
 ) -> Result<Plan, CommandError> {
@@ -78,7 +79,7 @@ pub fn launch_app(
 #[tauri::command]
 pub fn close_app(
     app: AppHandle,
-    core: State<'_, Core>,
+    core: State<'_, Arc<Core>>,
     session: State<'_, AppSession>,
 ) -> Result<(), CommandError> {
     session.close(core.hal())?;
@@ -89,7 +90,7 @@ pub fn close_app(
 
 /// État et mémoire de l'app Chromium ouverte (supervision, mesure).
 #[tauri::command]
-pub fn app_status(core: State<'_, Core>, session: State<'_, AppSession>) -> Status {
+pub fn app_status(core: State<'_, Arc<Core>>, session: State<'_, AppSession>) -> Status {
     session.status(core.hal())
 }
 
@@ -142,7 +143,7 @@ pub fn watch_chromium(app: AppHandle) {
     std::thread::spawn(move || {
         loop {
             std::thread::sleep(Duration::from_millis(300));
-            let core = app.state::<Core>();
+            let core = app.state::<Arc<Core>>();
             let session = app.state::<AppSession>();
             if session.take_exited(core.hal()) {
                 focus_main(&app);

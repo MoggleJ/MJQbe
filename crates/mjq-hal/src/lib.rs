@@ -4,19 +4,26 @@
 //! par des traits définis ici. Deux backends :
 //!
 //! - `mock` (par défaut) : valeurs simulées, pour le PC de dev et la CI ;
-//! - `linux` : vraies sondes (`/proc`), comme sur le Raspberry Pi.
+//! - `linux` : vrai matériel (`/proc`, `/sys`, `ir-keytable`), comme sur le
+//!   Raspberry Pi.
 //!
 //! Le backend est choisi au démarrage par la variable `MJQ_HAL=mock|linux`.
 
 use std::fmt;
 use std::path::PathBuf;
 use std::str::FromStr;
+use std::sync::Arc;
 use std::time::Duration;
 
 use serde::Serialize;
 
+pub mod ir;
 pub mod linux;
 pub mod mock;
+pub mod network;
+
+pub use ir::IrInput;
+pub use network::NetworkInfo;
 
 /// Nom de la variable d'environnement qui choisit le backend.
 pub const HAL_ENV: &str = "MJQ_HAL";
@@ -80,6 +87,17 @@ pub enum HalError {
     },
     #[error("format inattendu dans {0}")]
     Parse(&'static str),
+    #[error("indisponible : {0}")]
+    Unavailable(&'static str),
+    #[error("non pris en charge par ce backend : {0}")]
+    Unsupported(&'static str),
+    #[error("{command} a échoué : {message}")]
+    Command {
+        command: &'static str,
+        message: String,
+    },
+    #[error("verrou interne empoisonné")]
+    Poisoned,
     #[error("impossible de lancer « {program} » : {source}")]
     Spawn {
         program: String,
@@ -174,6 +192,8 @@ pub const WATCHED_SERVICES: &[&str] = &["mjqbe", "earlyoom", "zramswap"];
 pub struct Hal {
     kind: HalKind,
     system: Box<dyn SystemInfo>,
+    ir: Arc<dyn IrInput>,
+    network: Box<dyn NetworkInfo>,
     processes: Box<dyn ProcessRunner>,
 }
 
@@ -189,9 +209,35 @@ impl Hal {
                 Box::new(linux::LinuxProcesses::default()),
             ),
         };
+        let (ir, network): (Arc<dyn IrInput>, Box<dyn NetworkInfo>) = match kind {
+            HalKind::Mock => (
+                Arc::new(mock::MockIr::default()),
+                Box::new(mock::MockNetwork),
+            ),
+            HalKind::Linux => (Arc::new(linux::LinuxIr), Box::new(linux::LinuxNetwork)),
+        };
         Self {
             kind,
             system,
+            ir,
+            network,
+            processes,
+        }
+    }
+
+    /// Backend sur mesure (tests).
+    pub fn custom(
+        kind: HalKind,
+        system: Box<dyn SystemInfo>,
+        ir: Arc<dyn IrInput>,
+        network: Box<dyn NetworkInfo>,
+        processes: Box<dyn ProcessRunner>,
+    ) -> Self {
+        Self {
+            kind,
+            system,
+            ir,
+            network,
             processes,
         }
     }
@@ -208,6 +254,14 @@ impl Hal {
 
     pub fn system(&self) -> &dyn SystemInfo {
         self.system.as_ref()
+    }
+
+    pub fn ir(&self) -> Arc<dyn IrInput> {
+        Arc::clone(&self.ir)
+    }
+
+    pub fn network(&self) -> &dyn NetworkInfo {
+        self.network.as_ref()
     }
 
     pub fn processes(&self) -> &dyn ProcessRunner {
