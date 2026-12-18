@@ -1,8 +1,10 @@
 //! API HTTP de MJQbe (`/api/v1`).
 //!
-//! Jalon M0 : seulement le routeur et `GET /api/v1/health`. Le serveur n'est
-//! pas encore démarré par l'application : l'écoute sur 127.0.0.1 et le LAN,
-//! les sessions et l'API Majordome arrivent avec l'issue #14.
+//! Routeur (`GET /api/v1/health`, `/api/v1/features`) et écoute réseau
+//! [`lan`] : HTTPS seulement, TLS mutuel avec la PKI de `mjq-pki` (#45, #46).
+//! Les sessions et l'API Majordome arrivent avec #14 et #25.
+
+pub mod lan;
 
 use std::sync::Arc;
 
