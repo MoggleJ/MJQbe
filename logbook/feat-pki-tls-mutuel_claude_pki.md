@@ -26,3 +26,8 @@
 - `dev` avait encore avancé (lancement des apps #9, catalogue SQLite). Conflits : `Cargo.lock` et `src-tauri/src/lib.rs`.
 - **Résolution** (logbooks `feat-lancement-apps`, `feat-sqlite-catalogue`) : garder `Core::open` avec repli sur une base en mémoire (dev), puis envelopper le cœur dans un `Arc` partagé avec le serveur HTTPS. Les commandes Tauri de `launch.rs` passent de `State<Core>` à `State<Arc<Core>>`, sans autre changement de logique. `Cargo.lock` repris de `dev` puis régénéré.
 - **Tests après fusion** : fmt, clippy `-D warnings`, `cargo test --workspace` : OK.
+
+### 2026-12-18 · troisième fusion de `dev` (conflits)
+- `dev` avait reçu la télécommande IR (#57) : `serve_local_api` (HTTP 127.0.0.1 provisoire), `Arc<Core>` déjà en place. Conflits : `Cargo.lock`, `mjq-api/Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/src/lib.rs`.
+- **Résolution** (logbook `feat-telecommande-ir`) : reprendre `lib.rs` et `launch.rs` de `dev`, y ajouter `start_lan` (HTTPS mutuel) à côté de `serve_local_api`. Dépendances : union des deux côtés. **Point d'attention** : l'API HTTP en clair sur 127.0.0.1 contredit « HTTPS seulement » ; je la garde (la fenêtre en dépend) et je l'ai notée comme exception P-C10.
+- **Tests** : fmt, clippy `-D warnings`, `cargo test --workspace` : OK.

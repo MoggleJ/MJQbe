@@ -9,9 +9,8 @@
 //!   dont l'extension ferme la fenêtre sur Accueil. Un guetteur prévient MJTV
 //!   quand il s'est fermé.
 
-use std::time::Duration;
-
 use std::sync::Arc;
+use std::time::Duration;
 
 use mjq_core::Core;
 use mjq_core::features::launcher::{AppSession, LaunchError, LaunchRequest, Plan, Status};
