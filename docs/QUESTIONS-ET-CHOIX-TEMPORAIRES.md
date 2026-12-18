@@ -108,6 +108,14 @@
 | CA4 | Jetons de session et Majordome : 256 bits aléatoires, stockés en SHA-256 (pas Argon2). | Jetons déjà aléatoires ; recherche indexée. |
 | CA5 | Les logos embarqués (#6) restent dans l'interface (PR #50). | Éviter deux fils sur les mêmes fichiers. |
 
+## PS4 (#29)
+
+- **Q-PS4-1** : peux-tu tester sur ta vraie PS4 ? Depuis la branche, avec `MJQ_HAL=linux`, la route `/api/v1/devices` doit montrer son nom, son état, le jeu en cours et sa version système. Le critère « une vraie PS4 est trouvée » ne peut pas être vérifié sans elle.
+- **C-PS4-1** : dernière version système connue = valeur embarquée **14.04** (3/12/2026, `docs/13`). Choix temporaire : la lecture de la liste de mise à jour de Sony n'est pas faite (adresse non documentée pour la France).
+- **C-PS4-2** : toute PS4 trouvée est affichée ; l'enregistrement par `host-id` (Paramètres › Appareils) et le rouge « introuvable » viendront avec #18/#19.
+- **C-PS4-3** : le branchement dans la zone « Connecté » du menu reste à faire par le fil du menu (`lib/ps4/toStatusItem` fourni).
+
+
 | R-C7 | Assistant : étapes Serveur, Majordome (association) et Compte administrateur affichent une information et se passent. | Leurs backends arrivent avec M5 et #12 ; l'assistant est utilisable dès maintenant. | #23 |
 | R-C8 | Si le cœur ne répond pas au démarrage, le hub ouvre MJTV sans assistant. | Le hub ne doit jamais être bloqué par l'assistant. | #23 |
 | R-C9 | Bouton « Relancer l'assistant » dans la page Télécommande, sans contrôle de rôle. | Réservé à l'admin quand les comptes existeront (#12, #19). | #23 |

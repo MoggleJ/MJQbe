@@ -9,6 +9,7 @@ pub mod activity;
 pub mod catalog;
 pub mod clock;
 pub mod db;
+pub mod devices;
 pub mod feature;
 pub mod features;
 pub mod store;
@@ -142,6 +143,21 @@ impl Core {
         Ok(features::supervision::evaluate(
             &self.hal.system().health()?,
         ))
+    }
+
+    /// PS4 trouvées sur le réseau, avec l'état de leur mise à jour système.
+    /// Bloque environ une seconde (écoute des réponses) : à appeler hors du
+    /// fil asynchrone.
+    pub fn ps4_status(&self) -> Result<Vec<devices::Ps4Status>, mjq_hal::HalError> {
+        let latest = devices::LatestVersion::embedded();
+        let now = devices::now_secs();
+        Ok(self
+            .hal
+            .ps4()
+            .discover()?
+            .iter()
+            .map(|reading| devices::evaluate(reading, &latest, now))
+            .collect())
     }
 
     /// Fonctionnalités visibles. Jalon M0 : aucun serveur, Majordome ni PS4
