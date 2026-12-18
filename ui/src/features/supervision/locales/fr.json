@@ -1,0 +1,22 @@
+{
+  "title": "Supervision",
+  "heading": "Santé du hub",
+  "memory": "Mémoire",
+  "cpu": "Processeur",
+  "temperature": "Température",
+  "disk": "Disque",
+  "services": "Services",
+  "level": {
+    "ok": "Normal",
+    "warn": "À surveiller",
+    "crit": "Critique"
+  },
+  "state": {
+    "active": "Actif",
+    "inactive": "Arrêté",
+    "failed": "En échec",
+    "unknown": "Non installé"
+  },
+  "unavailable": "Supervision indisponible pour l'instant.",
+  "loading": "Mesure en cours…"
+}
