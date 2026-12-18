@@ -8,9 +8,11 @@ pub mod accounts;
 pub mod activity;
 pub mod catalog;
 pub mod clock;
+pub mod control;
 pub mod db;
 pub mod feature;
 pub mod features;
+pub mod majordome;
 
 use feature::{Availability, FeatureManifest, FeatureRegistry, Permission};
 use mjq_hal::{Hal, HalKind};
