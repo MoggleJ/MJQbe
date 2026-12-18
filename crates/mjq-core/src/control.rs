@@ -8,7 +8,7 @@ use std::sync::Mutex;
 
 use serde::Serialize;
 
-use crate::catalog::App;
+use crate::catalog_admin::App;
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct HubState {

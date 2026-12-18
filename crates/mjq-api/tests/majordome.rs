@@ -9,7 +9,6 @@ use axum::http::{Request, StatusCode, header};
 use mjq_api::{Hub, router_with};
 use mjq_core::Core;
 use mjq_core::clock::Clock;
-use mjq_core::db::{Db, seed_sample_catalog};
 use mjq_hal::{Hal, HalKind};
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -22,11 +21,10 @@ struct Env {
 }
 
 fn env() -> Env {
-    let db = Arc::new(Db::open_in_memory().unwrap());
-    seed_sample_catalog(&db.conn()).unwrap();
-    let core = Arc::new(Core::new(Hal::new(HalKind::Mock)));
+    let dir = std::env::temp_dir().join(format!("mjqbe-maj-{}", std::process::id()));
+    let core = Arc::new(Core::with_data_dir(Hal::new(HalKind::Mock), dir));
     // Horloge figée : la limite de débit (10/s) devient déterministe.
-    let hub = Hub::new(core, db, Clock::from_fn(|| 1_797_292_800), false);
+    let hub = Hub::new(core, Clock::from_fn(|| 1_797_292_800), false);
     hub.set_cert_sha256(Some("AB:CD".into()));
     Env {
         app: router_with(hub.clone()),

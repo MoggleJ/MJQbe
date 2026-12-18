@@ -1,4 +1,5 @@
-//! Catalogue d'applications et catégories par défaut (gérés par l'admin).
+//! Gestion admin du catalogue d'applications et des catégories par défaut
+//! (la lecture pour l'interface est dans `catalog`).
 //! Les apps web n'acceptent que des URL http(s) enregistrées par l'admin ;
 //! les apps natives sont un tableau d'arguments exécuté sans shell.
 
@@ -119,7 +120,7 @@ fn validate(app: &App) -> CatalogResult<()> {
 }
 
 #[derive(Clone)]
-pub struct Catalog {
+pub struct CatalogAdmin {
     db: Arc<Db>,
 }
 
@@ -142,7 +143,7 @@ fn row_to_app(r: &Row<'_>) -> rusqlite::Result<App> {
     })
 }
 
-impl Catalog {
+impl CatalogAdmin {
     pub fn new(db: Arc<Db>) -> Self {
         Self { db }
     }
@@ -353,12 +354,12 @@ mod tests {
     use crate::clock::Clock;
     use crate::db::seed_sample_catalog;
 
-    fn setup() -> (Catalog, Accounts) {
+    fn setup() -> (CatalogAdmin, Accounts) {
         let db = Arc::new(Db::open_in_memory().unwrap());
         seed_sample_catalog(&db.conn()).unwrap();
         let clock = Clock::system();
         let log = ActivityLog::new(db.clone(), clock.clone());
-        (Catalog::new(db.clone()), Accounts::new(db, clock, log))
+        (CatalogAdmin::new(db.clone()), Accounts::new(db, clock, log))
     }
 
     fn web(id: &str) -> App {

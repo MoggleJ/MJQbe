@@ -7,13 +7,19 @@
 pub mod accounts;
 pub mod activity;
 pub mod catalog;
+pub mod catalog_admin;
 pub mod clock;
 pub mod control;
 pub mod db;
 pub mod feature;
 pub mod features;
 pub mod majordome;
+pub mod store;
 
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use db::{Db, DbResult};
 use feature::{Availability, FeatureManifest, FeatureRegistry, Permission};
 use mjq_hal::{Hal, HalKind};
 use serde::Serialize;
@@ -36,20 +42,104 @@ pub struct AppInfo {
 pub struct Core {
     hal: Hal,
     features: FeatureRegistry,
+    db: Arc<Db>,
+    store: store::Store,
+    remote: features::remote::RemoteService,
+}
+
+/// Nom du fichier de base dans le dossier de données.
+pub const DB_FILE_NAME: &str = "mjqbe.sqlite3";
+
+/// Dossier de données : `MJQ_DATA_DIR`, sinon `$XDG_DATA_HOME/mjqbe`, sinon
+/// `~/.local/share/mjqbe`, sinon `./mjqbe-data`.
+pub fn data_dir() -> PathBuf {
+    let var = |k: &str| {
+        std::env::var_os(k)
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from)
+    };
+    var("MJQ_DATA_DIR")
+        .or_else(|| var("XDG_DATA_HOME").map(|d| d.join("mjqbe")))
+        .or_else(|| var("HOME").map(|d| d.join(".local/share/mjqbe")))
+        .unwrap_or_else(|| PathBuf::from("mjqbe-data"))
 }
 
 impl Core {
-    /// Cœur avec les fonctionnalités intégrées.
+    /// Cœur avec les fonctionnalités intégrées, sur une base en mémoire.
     pub fn new(hal: Hal) -> Self {
+        Self::with_data_dir(hal, data_dir())
+    }
+
+    /// Comme [`Core::new`], avec un dossier de données choisi (tests).
+    pub fn with_data_dir(hal: Hal, data_dir: PathBuf) -> Self {
         let mut features = FeatureRegistry::new();
         features::register_builtin(&mut features)
             .expect("les fonctionnalités intégrées ont des identifiants uniques");
-        Self::with_features(hal, features)
+        let db = Db::open_in_memory().expect("SQLite en mémoire");
+        db::seed_sample_catalog(&db.conn()).expect("catalogue d'exemple");
+        Self::build(hal, features, db, data_dir)
     }
 
-    /// Cœur avec un registre fourni (tests, builds allégés).
+    /// Cœur avec un registre fourni (tests, builds allégés) et une base en
+    /// mémoire pré-remplie du catalogue d'exemple.
     pub fn with_features(hal: Hal, features: FeatureRegistry) -> Self {
-        Self { hal, features }
+        let db = Db::open_in_memory().expect("SQLite en mémoire");
+        db::seed_sample_catalog(&db.conn()).expect("catalogue d'exemple");
+        Self::build(hal, features, db, data_dir())
+    }
+
+    /// Cœur sur la base du fichier `path` : créée et migrée au premier
+    /// lancement, catalogue d'exemple inséré seulement si elle est vide.
+    /// Les réglages et la télécommande vivent dans le même dossier.
+    pub fn open(hal: Hal, path: &Path) -> DbResult<Self> {
+        let dir = path
+            .parent()
+            .filter(|d| !d.as_os_str().is_empty())
+            .map(Path::to_path_buf);
+        if let Some(dir) = &dir {
+            std::fs::create_dir_all(dir).map_err(db::DbError::Io)?;
+        }
+        let db = Db::open(path)?;
+        db::seed_sample_catalog(&db.conn())?;
+        let mut features = FeatureRegistry::new();
+        features::register_builtin(&mut features)
+            .expect("les fonctionnalités intégrées ont des identifiants uniques");
+        Ok(Self::build(hal, features, db, dir.unwrap_or_else(data_dir)))
+    }
+
+    fn build(hal: Hal, features: FeatureRegistry, db: Db, data_dir: PathBuf) -> Self {
+        let remote = features::remote::RemoteService::new(hal.ir(), &data_dir);
+        let store = store::Store::open(data_dir);
+        Self {
+            hal,
+            features,
+            db: Arc::new(db),
+            store,
+            remote,
+        }
+    }
+
+    /// Réglages simples (provisoire, voir `store`).
+    pub fn store(&self) -> &store::Store {
+        &self.store
+    }
+
+    pub fn remote(&self) -> &features::remote::RemoteService {
+        &self.remote
+    }
+
+    pub fn db(&self) -> &Db {
+        &self.db
+    }
+
+    /// Poignée partagée sur la base (services de comptes, admin, Majordome).
+    pub fn db_handle(&self) -> Arc<Db> {
+        self.db.clone()
+    }
+
+    /// Catalogue d'apps (activées) et catégories globales.
+    pub fn catalog(&self) -> Result<catalog::Catalog, rusqlite::Error> {
+        catalog::load(&self.db.conn())
     }
 
     pub fn features(&self) -> &FeatureRegistry {
@@ -121,5 +211,26 @@ mod tests {
             core.health().unwrap().level,
             features::supervision::Level::Ok
         );
+    }
+
+    #[test]
+    fn first_start_creates_database_and_keeps_data() {
+        let dir = std::env::temp_dir().join(format!("mjq-core-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let path = dir.join("sub").join(DB_FILE_NAME);
+
+        let core = Core::open(Hal::new(HalKind::Mock), &path).unwrap();
+        assert_eq!(core.catalog().unwrap().apps.len(), 10);
+        core.db()
+            .conn()
+            .execute("UPDATE apps SET enabled = 0 WHERE id = 'github'", [])
+            .unwrap();
+        drop(core);
+
+        // Second lancement : rien n'est réinséré, les changements sont gardés.
+        let core = Core::open(Hal::new(HalKind::Mock), &path).unwrap();
+        assert_eq!(core.catalog().unwrap().apps.len(), 9);
+        drop(core);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
