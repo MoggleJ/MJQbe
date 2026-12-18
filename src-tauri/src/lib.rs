@@ -3,7 +3,10 @@
 //! Les commandes Tauri se limitent à la fenêtre (voir docs/architecture.md) :
 //! les données passeront par l'API HTTP locale (`mjq-api`, issue #14).
 
+mod launch;
+
 use mjq_core::Core;
+use mjq_core::features::launcher::AppSession;
 use mjq_hal::{Hal, HalKind};
 
 pub fn run() {
@@ -20,6 +23,16 @@ pub fn run() {
 
     tauri::Builder::default()
         .manage(core)
+        .manage(AppSession::new(AppSession::default_work_dir()))
+        .invoke_handler(tauri::generate_handler![
+            launch::launch_app,
+            launch::close_app,
+            launch::app_status
+        ])
+        .setup(|app| {
+            launch::watch_chromium(app.handle().clone());
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("impossible de démarrer la fenêtre MJQbe");
 }

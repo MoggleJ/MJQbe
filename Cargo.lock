@@ -1775,8 +1775,10 @@ version = "0.1.0"
 dependencies = [
  "mjq-core",
  "mjq-hal",
+ "serde",
  "tauri",
  "tauri-build",
+ "url",
 ]
 
 [[package]]

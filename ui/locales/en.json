@@ -42,5 +42,14 @@
       "4": "You can change the text size in Settings.",
       "5": "Click this area to see another tip."
     }
+  },
+  "launcher": {
+    "error": {
+      "title": "Can't open the app",
+      "chromium-missing": "This app needs Chromium (protected playback) and it isn't installed on this hub. Install the \"chromium\" package and try again.",
+      "invalid-url": "This app's address isn't valid. Only http and https addresses are opened.",
+      "launch-failed": "The app could not start. Try again; if it keeps failing, check the log.",
+      "close": "Close"
+    }
   }
 }
