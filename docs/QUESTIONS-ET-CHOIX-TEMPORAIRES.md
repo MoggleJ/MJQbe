@@ -65,3 +65,21 @@
 | MJ-Q1 | Le BOX-3 gère-t-il mTLS et l'épinglage d'AC ? Mémoire pour une 2e connexion TLS ? | #48 |
 | MJ-Q2 | Le hub a-t-il une prise dédiée libre, ou reste-t-il alimenté en continu ? | — |
 | MJ-Q3 | Saisie du code à 6 chiffres : écran du BOX-3 ou voix ? | #24 |
+
+## PKI personnelle et TLS mutuel (`docs/securite-pki.md`, #44 à #49)
+
+| # | Choix temporaire ou question | Réf. |
+|---|---|---|
+| P-C1 | Clé racine chiffrée par une phrase de secours (papier) ; clé de l'AC intermédiaire lisible par l'utilisateur `mjqbe` seul (0600) pour des renouvellements sans intervention. | #45 |
+| P-C2 | Durées : racine 20 ans, intermédiaire 10 ans, hub 90 jours (renouvelé à 30 jours), client 1 an (2 ans max), CRL 14 jours. | #45 |
+| P-C3 | Premier démarrage : phrase de secours et premier certificat admin (`admin.p12` + mot de passe) écrits dans `premier-demarrage/` en attendant l'assistant (#23). | #45 #49 |
+| P-C4 | En attendant les comptes (#12), seul le compte « admin » est administrateur ; l'API des certificats accepte n'importe quel nom de compte. | #47 #12 |
+| P-C5 | Un seul port HTTPS (8443). Certificat client demandé mais non obligatoire à la poignée de main, exigé par la garde HTTP (sinon l'enrôlement par lien serait impossible). | #46 |
+| P-C6 | Écran du hub (127.0.0.1) en TLS sans certificat client ; ses droits viendront de la session (#14). | #46 #14 |
+| P-C7 | ECDSA P-256 et `ring` (léger, sans C++) ; pas de post-quantique pour l'instant. | #45 |
+| P-C8 | En-tête `X-MJQ-CSRF` exigé sur toute requête qui modifie. | #46 |
+| P-C9 | Majordome : épinglage de l'AC et non du certificat du hub. | #48 |
+| P-Q1 | Phrase de secours sur papier suffit-elle, ou préférez-vous la clé racine sur une clé USB hors du hub ? | #45 |
+| P-Q2 | L'écran de la TV peut-il créer des certificats sans certificat (admin local), ou seulement via l'assistant ? | #49 |
+| P-Q3 | Navigateurs et appareils à tester en priorité pour le guide d'import (Firefox, Chrome, iPhone, Android) ? | #44 |
+| P-Q4 | Maquette de l'écran « Certificats » à valider avant le code (#49). | #49 |

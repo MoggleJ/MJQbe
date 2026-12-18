@@ -13,10 +13,10 @@ use std::time::Duration;
 
 use axum::middleware;
 use mjq_core::Core;
+use mjq_pki::HubNames;
 use mjq_pki::api::{PkiApi, StaticDirectory};
 use mjq_pki::bootstrap::{FIRST_ADMIN, FirstStart, open_or_bootstrap};
 use mjq_pki::tls::{MAINTENANCE_INTERVAL, TlsListener, TlsPeer, TlsState};
-use mjq_pki::HubNames;
 
 /// Port HTTPS par défaut.
 pub const DEFAULT_PORT: u16 = 8443;
@@ -37,7 +37,9 @@ impl LanConfig {
         let data_dir = std::env::var_os("MJQ_DATA_DIR")
             .map(PathBuf::from)
             .or_else(|| std::env::var_os("XDG_DATA_HOME").map(|d| PathBuf::from(d).join("mjqbe")))
-            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share/mjqbe")))
+            .or_else(|| {
+                std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share/mjqbe"))
+            })
             .unwrap_or_else(|| PathBuf::from("/var/lib/mjqbe"));
         let addr = std::env::var("MJQ_LAN_ADDR")
             .ok()
@@ -139,8 +141,11 @@ pub async fn start(core: Arc<Core>, cfg: LanConfig) -> Result<Lan, LanError> {
         .map_err(LanError::Io)?
         .addr;
     tokio::spawn(async move {
-        if let Err(e) =
-            axum::serve(listener, app.into_make_service_with_connect_info::<TlsPeer>()).await
+        if let Err(e) = axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<TlsPeer>(),
+        )
+        .await
         {
             eprintln!("mjqbe : serveur HTTPS arrêté : {e}");
         }
@@ -172,7 +177,9 @@ mod tests {
         assert!(lan.tls.hub_expires_at() > mjq_pki::now());
         // Plain HTTP : jamais de réponse HTTP.
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
-        let mut tcp = tokio::net::TcpStream::connect(lan.local_addr).await.unwrap();
+        let mut tcp = tokio::net::TcpStream::connect(lan.local_addr)
+            .await
+            .unwrap();
         tcp.write_all(b"GET /api/v1/health HTTP/1.1\r\nHost: x\r\n\r\n")
             .await
             .unwrap();
