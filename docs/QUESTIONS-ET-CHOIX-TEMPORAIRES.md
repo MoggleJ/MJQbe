@@ -21,6 +21,7 @@
 | C8 | Un Log Book par branche dans `logbook/` (skill agile) ; M0 rattrapé après coup. | Demande de Jade (skills). | — |
 | C6 | PKI personnelle, certificats client et renouvellement automatique des certificats serveur : traités par un fil séparé (demande de Jade). | Hors périmètre du socle M0. | — |
 | C7 | Apparence : réglages dans `localStorage` (clé `mjqbe.appearance`), thèmes définis par `data-theme` sur `<html>`. Tailles de texte 0,9 / 1 / 1,2 / 1,4. Les 10 noms/couleurs de thèmes sont de ma proposition. | Comptes et base pas encore là ; à Jade de valider palettes et noms. Passera par utilisateur avec #6/#12. | #10 |
+| CAT-C1 | Ordre des apps du catalogue = ordre d'insertion (pas de colonne `position` dans `apps`) ; ids du seed en français (`navigateur`, `meteo`, `parametres`). | Modèle de #53 conservé ; l'admin (#19) ajoutera un ordre si besoin. | #6 |
 
 
 ## Accueil MJTV et navigation (#7, #8)
@@ -57,4 +58,3 @@
 | MJ-Q1 | Le BOX-3 gère-t-il mTLS et l'épinglage d'AC ? Mémoire pour une 2e connexion TLS ? | #48 |
 | MJ-Q2 | Le hub a-t-il une prise dédiée libre, ou reste-t-il alimenté en continu ? | — |
 | MJ-Q3 | Saisie du code à 6 chiffres : écran du BOX-3 ou voix ? | #24 |
-| C7 | Ordre des apps du catalogue = ordre d'insertion (pas de colonne `position` dans `apps`) ; ids du seed en français (`navigateur`, `meteo`, `parametres`). | Modèle de #53 conservé ; l'admin (#19) ajoutera un ordre si besoin. | #6 |
