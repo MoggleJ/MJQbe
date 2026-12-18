@@ -30,3 +30,8 @@
 - **Doc** : mes choix renumérotés `R-C1` à `R-C6` et `R-Q1`, `R-Q2` pour ne pas entrer en collision avec les `C7`, `C8` des autres.
 - **Cargo.lock** : version de `dev`, régénérée par cargo.
 - **Tests après fusion** : `cargo clippy --workspace -D warnings`, `cargo test --workspace` (hal 17, core 34, api 5), `npm run check`, `npm test` (45), `i18n:check` : OK.
+
+### 2026-12-18 · fusion de `dev` (#55, menu latéral) — conflit
+- Lu : `logbook/feat-mjtv-menu-statut_*` (ajoute la clé `menu` aux textes communs). Conflit seulement dans `ui/locales/fr.json` et `en.json` (chacun ajoute une clé de premier niveau).
+- **Résolution** : reprendre le fichier de `dev` et y rajouter ma clé `remote`, sans rien retirer. Code non touché.
+- **Tests après fusion** : svelte-check, vitest (52), `i18n:check` OK.
