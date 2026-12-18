@@ -1,0 +1,26 @@
+{
+  "title": "Appearance",
+  "theme": "Colour theme",
+  "textSize": "Text size",
+  "iconSize": "Icon size",
+  "layout": "App layout",
+  "grid": "Grid",
+  "list": "List",
+  "sizeS": "Small",
+  "sizeM": "Medium",
+  "sizeL": "Large",
+  "sizeXL": "Extra large",
+  "reset": "Restore defaults",
+  "themes": {
+    "nuit": "Night",
+    "ardoise": "Slate",
+    "ocean": "Ocean",
+    "foret": "Forest",
+    "violet": "Violet",
+    "rubis": "Ruby",
+    "ambre": "Amber",
+    "clair": "Light",
+    "sable": "Sand",
+    "contraste": "High contrast"
+  }
+}

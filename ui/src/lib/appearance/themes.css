@@ -1,0 +1,109 @@
+/* 10 thèmes : seules ces variables changent. `nuit` est le thème par défaut (:root dans app.css). */
+
+:root[data-theme="ardoise"] {
+  --bg: #16191d;
+  --surface: #21262c;
+  --surface-hi: #2d343c;
+  --text: #e8ecf0;
+  --text-dim: #9aa5b1;
+  --accent: #7f9bb3;
+  --on-accent: #0e1116;
+  --focus: #b4cde0;
+  color-scheme: dark;
+}
+
+:root[data-theme="ocean"] {
+  --bg: #071a22;
+  --surface: #0e2a36;
+  --surface-hi: #143a49;
+  --text: #e6f7fb;
+  --text-dim: #8fb7c2;
+  --accent: #27c1d6;
+  --on-accent: #04141a;
+  --focus: #7fe3f0;
+  color-scheme: dark;
+}
+
+:root[data-theme="foret"] {
+  --bg: #0e1a12;
+  --surface: #17281c;
+  --surface-hi: #1f3827;
+  --text: #e9f7ee;
+  --text-dim: #98b8a2;
+  --accent: #4ccf7a;
+  --on-accent: #06140b;
+  --focus: #97efb6;
+  color-scheme: dark;
+}
+
+:root[data-theme="violet"] {
+  --bg: #170f26;
+  --surface: #231838;
+  --surface-hi: #2f2150;
+  --text: #f1ebff;
+  --text-dim: #b3a5d6;
+  --accent: #a77bff;
+  --on-accent: #14082a;
+  --focus: #cfb5ff;
+  color-scheme: dark;
+}
+
+:root[data-theme="rubis"] {
+  --bg: #1f0e14;
+  --surface: #301620;
+  --surface-hi: #42202d;
+  --text: #ffeef2;
+  --text-dim: #d0a3ae;
+  --accent: #ff5a78;
+  --on-accent: #2a0510;
+  --focus: #ff9db1;
+  color-scheme: dark;
+}
+
+:root[data-theme="ambre"] {
+  --bg: #1d1507;
+  --surface: #2d2110;
+  --surface-hi: #3d2d16;
+  --text: #fff6e3;
+  --text-dim: #cbb68d;
+  --accent: #ffb020;
+  --on-accent: #241600;
+  --focus: #ffd27a;
+  color-scheme: dark;
+}
+
+:root[data-theme="clair"] {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-hi: #e3e8f4;
+  --text: #141824;
+  --text-dim: #556079;
+  --accent: #2f5fe0;
+  --on-accent: #ffffff;
+  --focus: #1a3fb0;
+  color-scheme: light;
+}
+
+:root[data-theme="sable"] {
+  --bg: #f6efe3;
+  --surface: #fffaf0;
+  --surface-hi: #ebdfca;
+  --text: #2a2013;
+  --text-dim: #6f5f48;
+  --accent: #b5611c;
+  --on-accent: #ffffff;
+  --focus: #7d3d0b;
+  color-scheme: light;
+}
+
+:root[data-theme="contraste"] {
+  --bg: #000000;
+  --surface: #101010;
+  --surface-hi: #262626;
+  --text: #ffffff;
+  --text-dim: #e0e0e0;
+  --accent: #ffe600;
+  --on-accent: #000000;
+  --focus: #00e5ff;
+  color-scheme: dark;
+}

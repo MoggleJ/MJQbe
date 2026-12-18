@@ -6,7 +6,11 @@
   --text: #eef1ff;
   --text-dim: #a3a9c7;
   --accent: #4f7cff;
+  --on-accent: #0e1116;
   --focus: #8fb0ff;
+  --ok: #3ecf8e;
+  --warn: #f5a524;
+  --crit: #f5544f;
   --radius: 14px;
   --text-scale: 1;
   font-family: system-ui, 'DejaVu Sans', sans-serif;
