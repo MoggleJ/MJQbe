@@ -31,3 +31,6 @@
 - `dev` avait reçu la télécommande IR (#57) : `serve_local_api` (HTTP 127.0.0.1 provisoire), `Arc<Core>` déjà en place. Conflits : `Cargo.lock`, `mjq-api/Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/src/lib.rs`.
 - **Résolution** (logbook `feat-telecommande-ir`) : reprendre `lib.rs` et `launch.rs` de `dev`, y ajouter `start_lan` (HTTPS mutuel) à côté de `serve_local_api`. Dépendances : union des deux côtés. **Point d'attention** : l'API HTTP en clair sur 127.0.0.1 contredit « HTTPS seulement » ; je la garde (la fenêtre en dépend) et je l'ai notée comme exception P-C10.
 - **Tests** : fmt, clippy `-D warnings`, `cargo test --workspace` : OK.
+
+### 2026-12-18 · fusions de `dev` (assistant, PS4)
+- Conflits uniquement dans `docs/QUESTIONS-ET-CHOIX-TEMPORAIRES.md` : sections de chaque fil conservées (assistant R-C7 à R-C9 replacées sous R-C6 ; PS4, puis PKI). Aucun code des autres fils modifié.

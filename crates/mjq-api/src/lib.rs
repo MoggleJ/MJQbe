@@ -18,6 +18,7 @@ use axum::{
     routing::{get, post},
 };
 use mjq_core::catalog::Catalog;
+use mjq_core::devices::Ps4Status;
 use mjq_core::feature::{FeatureManifest, Permission};
 use mjq_core::features::remote::{Action, RemoteError, RemoteStatus, SessionView};
 use mjq_core::features::supervision::Health;
@@ -94,6 +95,7 @@ pub fn router(core: Arc<Core>) -> Router {
         .route("/api/v1/network", get(network))
         .route("/api/v1/wizard", get(wizard_get).post(wizard_set))
         .route("/api/v1/catalog", get(catalog))
+        .route("/api/v1/devices", get(devices))
         .route(
             "/api/v1/features/supervision/health",
             get(supervision_health),
@@ -108,6 +110,22 @@ async fn supervision_health(State(core): State<Arc<Core>>) -> Result<Json<Health
     core.health()
         .map(Json)
         .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)
+}
+
+/// Appareils du réseau (PS4, lecture seule). La découverte attend les
+/// réponses environ une seconde : elle tourne hors du fil asynchrone.
+async fn devices(State(core): State<Arc<Core>>) -> Result<Json<Devices>, StatusCode> {
+    let ps4 = tokio::task::spawn_blocking(move || core.ps4_status())
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+    Ok(Json(Devices { ps4 }))
+}
+
+/// Réponse de `GET /api/v1/devices`.
+#[derive(Serialize)]
+struct Devices {
+    ps4: Vec<Ps4Status>,
 }
 
 /// Une fonctionnalité qui expose des routes les ajoute ici, dans son propre
@@ -383,5 +401,21 @@ mod tests {
         assert_eq!(json["apps"][0]["id"], "netflix");
         assert_eq!(json["apps"][0]["logo"]["kind"], "brand");
         assert_eq!(json["categories"][0]["id"], "streaming");
+    }
+
+    #[tokio::test]
+    async fn devices_lists_ps4_with_update_badge() {
+        let core = Arc::new(Core::new(Hal::new(HalKind::Mock)));
+        let response = router(core)
+            .oneshot(Request::get("/api/v1/devices").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = to_bytes(response.into_body(), 8192).await.unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        let ps4 = &json["ps4"][0];
+        assert_eq!(ps4["power"], "standby");
+        assert_eq!(ps4["update"], "update_available");
+        assert_eq!(ps4["level"], "warn");
     }
 }

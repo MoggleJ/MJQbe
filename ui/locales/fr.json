@@ -165,5 +165,27 @@
       "hint": "Vous pouvez relancer cet assistant plus tard.",
       "error": "Impossible d'enregistrer. Réessayez."
     }
+  },
+  "ps4": {
+    "title": "PS4",
+    "unknown": "inconnue",
+    "installed": "Version système installée",
+    "latest": "Dernière version connue",
+    "checked": "Dernière vérification",
+    "minutes_ago": "il y a {minutes} min",
+    "running": "En cours : {name}",
+    "power": {
+      "on": "Allumée",
+      "standby": "En veille"
+    },
+    "source": {
+      "embedded": "livrée avec MJQbe",
+      "admin": "saisie par l'admin"
+    },
+    "update": {
+      "up_to_date": "Système à jour",
+      "update_available": "Mise à jour système disponible",
+      "unknown": "Version non vérifiable"
+    }
   }
 }
