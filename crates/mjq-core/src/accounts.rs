@@ -831,7 +831,7 @@ mod tests {
         );
         assert_eq!(
             e.acc
-                .login_password("inconnu", PW, Client::Lan, None)
+                .login_password(&String::from("inconnu"), PW, Client::Lan, None)
                 .unwrap_err(),
             AccountError::InvalidCredentials
         );
