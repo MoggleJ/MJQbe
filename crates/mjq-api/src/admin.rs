@@ -53,6 +53,7 @@ pub fn routes(hub: Arc<Hub>) -> Router<Arc<Hub>> {
         )
         .route("/api/v1/admin/log", get(log))
         .route("/api/v1/admin/log.csv", get(log_csv))
+        .merge(crate::majordome::admin_routes())
         .layer(axum::middleware::from_fn_with_state(hub, admin_gate));
     Router::new()
         .route("/api/v1/apps", get(my_apps))

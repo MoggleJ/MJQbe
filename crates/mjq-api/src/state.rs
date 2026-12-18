@@ -12,7 +12,9 @@ use mjq_core::accounts::{AccountError, Accounts, Role, User, token_hash};
 use mjq_core::activity::ActivityLog;
 use mjq_core::catalog::{Catalog, CatalogError};
 use mjq_core::clock::Clock;
+use mjq_core::control::{HubControl, InMemoryControl};
 use mjq_core::db::Db;
+use mjq_core::majordome::Majordome;
 use serde_json::json;
 
 pub const COOKIE_NAME: &str = "mjq_session";
@@ -27,24 +29,60 @@ pub struct Hub {
     pub accounts: Accounts,
     pub catalog: Catalog,
     pub log: ActivityLog,
+    pub majordome: Majordome,
+    pub control: Arc<dyn HubControl>,
     /// Cookie `Secure` (HTTPS). Faux sur l'interface locale en HTTP.
     pub secure_cookie: bool,
     admin_until: Mutex<HashMap<String, i64>>,
+    cert_sha256: Mutex<Option<String>>,
 }
 
 impl Hub {
     pub fn new(core: Arc<Core>, db: Arc<Db>, clock: Clock, secure_cookie: bool) -> Arc<Self> {
+        Self::with_control(
+            core,
+            db,
+            clock,
+            secure_cookie,
+            Arc::new(InMemoryControl::default()),
+        )
+    }
+
+    /// Avec un pilote d'affichage fourni (le vrai lanceur, ou un faux en test).
+    pub fn with_control(
+        core: Arc<Core>,
+        db: Arc<Db>,
+        clock: Clock,
+        secure_cookie: bool,
+        control: Arc<dyn HubControl>,
+    ) -> Arc<Self> {
         let log = ActivityLog::new(db.clone(), clock.clone());
         Arc::new(Self {
             accounts: Accounts::new(db.clone(), clock.clone(), log.clone()),
             catalog: Catalog::new(db.clone()),
+            majordome: Majordome::new(db.clone(), clock.clone(), log.clone()),
+            control,
             core,
             db,
             clock,
             log,
             secure_cookie,
             admin_until: Mutex::new(HashMap::new()),
+            cert_sha256: Mutex::new(None),
         })
+    }
+
+    /// Empreinte SHA-256 du certificat TLS du hub, transmise au Majordome à
+    /// l'association (renseignée par le module PKI/TLS).
+    pub fn set_cert_sha256(&self, fp: Option<String>) {
+        *self.cert_sha256.lock().unwrap_or_else(|e| e.into_inner()) = fp;
+    }
+
+    pub fn cert_sha256(&self) -> Option<String> {
+        self.cert_sha256
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
     }
 
     pub fn grant_admin(&self, token: &str) {

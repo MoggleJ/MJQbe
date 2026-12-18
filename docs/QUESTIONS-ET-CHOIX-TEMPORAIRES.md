@@ -84,3 +84,11 @@
 | CA8 | Barrière admin en middleware : un non-admin reçoit 401/403 avant toute lecture du corps. | Évite un 422 qui révèle la forme des routes. |
 | CA9 | `POST /setup/admin` crée le premier admin, refusé dès qu'un compte existe. | Assistant de premier démarrage (#23). |
 | Q3 | Faut-il limiter le débit des essais de mot de passe sur le LAN (en plus du journal) ? | Seul le PIN est bloqué pour l'instant. |
+
+| # | Choix temporaire (Majordome) | Pourquoi |
+|---|---|---|
+| CA10 | Association, jetons par client, liste fermée, 429 à 10 req/s, journal : faits. **Annonce mDNS et certificat TLS** (reste de #24) : pas dans cette PR, ils relèvent du fil PKI/TLS (`set_cert_sha256` reçoit l'empreinte) et de l'écoute LAN (#14). | Ne pas dupliquer le travail TLS. |
+| CA11 | Le pilote d'affichage est un trait `HubControl` ; version en mémoire en attendant le lanceur (#9) et l'injection `uinput`. | Permet de tester l'API sans matériel. |
+| CA12 | Majordome « injoignable » (rouge) = aucun appel depuis 15 minutes. | Le hub ne sonde pas le Majordome : c'est lui qui appelle. |
+| CA13 | Un seul code d'association actif à la fois, en mémoire (perdu au redémarrage), usage unique. | Simple et sûr. |
+| Q4 | `POST /majordome/media/play|pause` : l'état « lecture » est supposé (pas de retour de l'app). Acceptable ? | Pas de lecteur contrôlable via `uinput`. |

@@ -6,6 +6,7 @@
 
 pub mod admin;
 pub mod auth;
+pub mod majordome;
 pub mod state;
 
 use std::sync::Arc;
@@ -31,6 +32,7 @@ pub fn router_with(hub: Arc<Hub>) -> Router {
         .route("/api/v1/features", get(features))
         .merge(auth::routes())
         .merge(admin::routes(hub.clone()))
+        .merge(majordome::routes(hub.clone()))
         .with_state(hub)
 }
 
