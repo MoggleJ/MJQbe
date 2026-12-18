@@ -99,6 +99,11 @@ pub struct SystemSnapshot {
 /// Sondes système.
 pub trait SystemInfo: Send + Sync {
     fn snapshot(&self) -> Result<SystemSnapshot, HalError>;
+
+    /// État de santé complet (supervision). Les mesures indisponibles sur la
+    /// machine (pas de capteur de température, pas de systemd) valent `None`
+    /// ou `ServiceState::Unknown` : jamais d'erreur.
+    fn health(&self) -> Result<HealthReading, HalError>;
 }
 
 /// Programme à lancer (sans passer par un shell).
@@ -125,6 +130,46 @@ pub trait ProcessRunner: Send + Sync {
     fn memory_kib(&self, pid: u32) -> Option<u64>;
 }
 
+/// Disque : espace total et utilisé de la partition de données, en Kio.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct DiskUsage {
+    pub total_kib: u64,
+    pub used_kib: u64,
+}
+
+/// État d'un service systemd.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ServiceState {
+    Active,
+    Inactive,
+    Failed,
+    /// Non installé, ou systemd absent (PC de dev).
+    Unknown,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ServiceStatus {
+    pub name: String,
+    pub state: ServiceState,
+}
+
+/// Mesures brutes de supervision, sans interprétation (les seuils sont dans `mjq-core`).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct HealthReading {
+    pub mem_total_kib: u64,
+    pub mem_available_kib: u64,
+    /// Charge CPU entre deux lectures, de 0 à 100.
+    pub cpu_percent: f32,
+    /// Température du processeur en °C, si un capteur existe.
+    pub temperature_c: Option<f32>,
+    pub disk: Option<DiskUsage>,
+    pub services: Vec<ServiceStatus>,
+}
+
+/// Services suivis par la supervision (docs/08-materiel-installation.md).
+pub const WATCHED_SERVICES: &[&str] = &["mjqbe", "earlyoom", "zramswap"];
+
 /// Ensemble des services matériels utilisés par le cœur.
 pub struct Hal {
     kind: HalKind,
@@ -140,7 +185,7 @@ impl Hal {
                 Box::new(mock::MockProcesses::default()),
             ),
             HalKind::Linux => (
-                Box::new(linux::LinuxSystem),
+                Box::new(linux::LinuxSystem::new()),
                 Box::new(linux::LinuxProcesses::default()),
             ),
         };

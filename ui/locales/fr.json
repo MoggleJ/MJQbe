@@ -11,6 +11,38 @@
     "fr": "Français",
     "en": "English"
   },
+  "menu": {
+    "tipLabel": "Astuce",
+    "close": "Fermer le menu",
+    "clock": "Heure",
+    "tv": "Mode TV",
+    "desktop": "Mode bureau",
+    "admin": "Mode admin",
+    "settings": "Paramètres",
+    "profile": "Profil",
+    "status": {
+      "title": "Connecté",
+      "network": "Réseau",
+      "ir": "Télécommande IR",
+      "majordome": "Majordome",
+      "server": "Serveur maison",
+      "ps4": "PS4",
+      "state": {
+        "ok": "OK",
+        "warning": "Attention",
+        "error": "Injoignable",
+        "unconfigured": "Non configuré"
+      }
+    },
+    "tips": {
+      "0": "Appuyez sur Accueil de la télécommande pour revenir à la liste des applications.",
+      "1": "Ajoutez une application en favori pour la retrouver en premier.",
+      "2": "Retour ferme ce menu.",
+      "3": "Les flèches déplacent la sélection, OK valide.",
+      "4": "Vous pouvez changer la taille du texte dans Paramètres.",
+      "5": "Cliquez sur cette zone pour voir une autre astuce."
+    }
+  },
   "launcher": {
     "error": {
       "title": "Impossible d'ouvrir l'application",

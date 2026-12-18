@@ -34,3 +34,12 @@
   - `docs/QUESTIONS-ET-CHOIX-TEMPORAIRES.md` : sections ajoutées en fin de fichier par #9 et par le fil Majordome : les deux sont gardées, sans rien supprimer.
 - **Méthode** : `git merge origin/dev` (pas de réécriture d'historique, branche déjà poussée).
 - **Vérification après fusion** : clippy -D warnings OK ; Rust 2+19+7 tests OK ; svelte-check 0 erreur ; vitest 43 OK ; i18n OK.
+
+### 2026-12-18 — Deuxième fusion de `dev` (menu MJTV #55, supervision #56)
+
+- **Conflits** (lus avec les Log Books `feat-supervision-systeme` et `feat-mjtv-menu-statut`) :
+  - `mjq-hal` (`lib.rs`, `linux/mod.rs`, `mock/mod.rs`) : la supervision ajoute `HealthReading`, `DiskUsage`, `ServiceStatus` et `LinuxSystem::new()` ; #9 ajoute `ProcessRunner`/`LinuxProcesses`/`MockProcesses`. Les deux jeux de types sont gardés, imports réunis, `Hal::new` utilise `LinuxSystem::new()` et les processus de #9.
+  - `features/mod.rs` : `Supervision` et `Launcher` enregistrés tous les deux.
+  - `ui/locales/{fr,en}.json` : repris de `dev` (menu, statut, astuces) puis clé `launcher.error` ré-ajoutée.
+  - `docs/QUESTIONS-ET-CHOIX-TEMPORAIRES.md` : les deux sections gardées.
+- **Vérification** : clippy -D warnings OK ; Rust 3+26+12 tests OK ; svelte-check 0 erreur ; vitest 55 OK ; i18n OK.

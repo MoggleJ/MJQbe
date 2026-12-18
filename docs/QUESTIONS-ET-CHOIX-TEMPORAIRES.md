@@ -6,18 +6,19 @@
 
 | # | Question | Contexte |
 |---|---|---|
-| Q1 | Peut-on fusionner moi-même les PR vers `dev` quand la CI est verte ? | Le workflow Git de Jade ne l'interdit pas pour `dev`, mais je n'ai pas reçu de « fusionne » explicite. En attendant, je n'ai rien fusionné (voir C1). |
 | Q2 | Distribution Linux de votre PC de dev (Debian/Ubuntu, Fedora, Arch) ? | Le README donne les trois ; la CI tourne sur Ubuntu 24.04. |
 
 ## Choix temporaires
 
 | # | Choix | Pourquoi | Réf. |
 |---|---|---|---|
-| C1 | PR **empilées** (#41 → #42 → #43), toutes avec base `dev`, sans fusion. | Pas d'accord explicite pour fusionner ; les branches dépendent les unes des autres. Les diffs se réduisent à mesure des fusions. | #41 #42 #43 |
+| C1 | PR vers `dev` fusionnées par Claude une fois la CI verte (accord de Jade du 15/12). Jamais vers `main`. | Décision de Jade. | #41 #42 #43 |
 | C2 | Fonctionnalités modulaires : trait `Feature` côté Rust + dossier `ui/src/features/<id>/` découvert automatiquement. | Demande de Jade : ajout de fonctionnalités sans toucher au cœur. | #41 |
 | C3 | Langue stockée dans `localStorage` pour l'instant. | La base et les réglages utilisateur n'existent pas encore. | #42 |
 | C4 | Édition Rust 2024, Tauri 2.13, Svelte 5.61, Vite 8, TypeScript 6. | Versions stables les plus récentes au 14/12/2026. | #41 |
 | C5 | `npm run dev` lance Tauri via la CLI npm (pas besoin de `cargo tauri`). | Un seul prérequis de moins pour un non-dev. | #41 |
+| C7 | Supervision : seuils en constantes (RAM 75/90 %, CPU 70/90 %, température 70/80 °C, disque 80/90 %) ; route API non protégée tant que #14 et #19 ne sont pas là (serveur pas encore démarré). | Dépendances détenues par d'autres fils. | #21 |
+| C8 | Un Log Book par branche dans `logbook/` (skill agile) ; M0 rattrapé après coup. | Demande de Jade (skills). | — |
 | C6 | PKI personnelle, certificats client et renouvellement automatique des certificats serveur : traités par un fil séparé (demande de Jade). | Hors périmètre du socle M0. | — |
 | C7 | Apparence : réglages dans `localStorage` (clé `mjqbe.appearance`), thèmes définis par `data-theme` sur `<html>`. Tailles de texte 0,9 / 1 / 1,2 / 1,4. Les 10 noms/couleurs de thèmes sont de ma proposition. | Comptes et base pas encore là ; à Jade de valider palettes et noms. Passera par utilisateur avec #6/#12. | #10 |
 
@@ -66,6 +67,14 @@
 | L-C4 | Mémoire mesurée en PSS (`smaps_rollup`) sur tout le groupe de processus ; arrêt par SIGTERM puis SIGKILL après 1,5 s. | La somme des RSS compte plusieurs fois les pages partagées de Chromium. | #9 |
 | L-C5 | Un seul Chromium à la fois ; un nouveau lancement ferme le précédent. | Pi 4 2 Go. | #9 |
 | L-C6 | `launcher` est enregistré côté Rust (manifeste) sans page côté UI ; son code UI est dans `ui/src/lib/launcher/`. | Il n'a pas d'écran propre : c'est un service utilisé par l'accueil. | #9 |
+
+## Menu latéral et zone Connecté (#11)
+| # | Choix | Pourquoi | Réf. |
+|---|---|---|---|
+| M1 | Menu en **tiroir** ouvert par un bouton en haut à gauche de l'accueil (maquette), dans `ui/src/lib/menu/` (pas une fonctionnalité du registre : ce n'est pas une page). Les fonctionnalités du registre y sont ajoutées automatiquement. | Le menu doit exister dans tous les écrans ; extension par le registre conservée. | #11 |
+| M2 | Mode bureau, Mode admin, Paramètres et Profil ramènent à l'accueil tant que ces écrans n'existent pas. « Mode admin » n'apparaît qu'avec la permission admin. | Écrans livrés par #12, #18 et MJDesktop. | #11 |
+| M3 | Statut « Connecté » alimenté par un échantillon (`status.svelte.ts`, `setStatus`) ; Majordome, serveur et PS4 masqués si non configurés. | L'API locale (#14) et les intégrations n'existent pas encore. | #11 |
+| M4 | Six astuces provisoires dans les traductions (`menu.tips.*`), zone de hauteur fixe (7,5 em, 4 lignes max). Vérifié stable à texte ×1,5 ; test visuel XL final à refaire avec #10. | Aucun texte d'aide codé en dur ; la zone ne déplace jamais un bouton. | #11 |
 
 ## Fonctionnalités Majordome (`docs/majordome-fonctionnalites.md`)
 

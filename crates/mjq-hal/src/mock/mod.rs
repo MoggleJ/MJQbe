@@ -5,7 +5,10 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::Duration;
 
-use crate::{HalError, ProcessRunner, ProcessSpec, SystemInfo, SystemSnapshot};
+use crate::{
+    DiskUsage, HalError, HealthReading, ProcessRunner, ProcessSpec, ServiceState, ServiceStatus,
+    SystemInfo, SystemSnapshot, WATCHED_SERVICES,
+};
 
 /// Sondes système factices, réglées sur un Raspberry Pi 4 2 Go.
 #[derive(Debug, Clone)]
@@ -28,6 +31,26 @@ impl Default for MockSystem {
 impl SystemInfo for MockSystem {
     fn snapshot(&self) -> Result<SystemSnapshot, HalError> {
         Ok(self.snapshot.clone())
+    }
+
+    fn health(&self) -> Result<HealthReading, HalError> {
+        Ok(HealthReading {
+            mem_total_kib: self.snapshot.mem_total_kib,
+            mem_available_kib: self.snapshot.mem_available_kib,
+            cpu_percent: 12.0,
+            temperature_c: Some(48.0),
+            disk: Some(DiskUsage {
+                total_kib: 32 * 1024 * 1024,
+                used_kib: 9 * 1024 * 1024,
+            }),
+            services: WATCHED_SERVICES
+                .iter()
+                .map(|name| ServiceStatus {
+                    name: (*name).to_owned(),
+                    state: ServiceState::Active,
+                })
+                .collect(),
+        })
     }
 }
 
