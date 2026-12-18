@@ -20,7 +20,7 @@ argon2 = { version = "0.5", features = ["std"] }
 sha2 = "0.10"
 rusqlite = { version = "0.44", features = ["bundled"] }
 axum = { version = "0.8", default-features = false, features = ["json", "tokio", "http1"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "rt", "net", "time"] }
 tower = { version = "0.5", features = ["util"] }
 
 [workspace.lints.rust]

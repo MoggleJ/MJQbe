@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "MJQbe : touche Accueil",
+  "version": "1.0",
+  "description": "Ferme la fenêtre de l'app (et donc Chromium) quand on appuie sur Accueil, pour revenir à MJTV.",
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}
