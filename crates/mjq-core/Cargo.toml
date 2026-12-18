@@ -9,6 +9,8 @@ license.workspace = true
 [dependencies]
 mjq-hal.workspace = true
 serde.workspace = true
+rusqlite.workspace = true
+thiserror.workspace = true
 
 [lints]
 workspace = true
