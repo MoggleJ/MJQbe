@@ -14,12 +14,17 @@ pub use seed::seed_sample_catalog;
 
 /// Migrations dans l'ordre. Ne jamais modifier une migration publiée : en
 /// ajouter une nouvelle.
-const MIGRATIONS: &[&str] = &[include_str!("../../migrations/0001_init.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../../migrations/0001_init.sql"),
+    include_str!("../../migrations/0002_catalogue_logos.sql"),
+];
 
 #[derive(Debug, thiserror::Error)]
 pub enum DbError {
     #[error("erreur SQLite : {0}")]
     Sqlite(#[from] rusqlite::Error),
+    #[error("dossier de données inaccessible : {0}")]
+    Io(std::io::Error),
     #[error("la base est plus récente que cette version de MJQbe (schéma {found}, connu {known})")]
     TooNew { found: usize, known: usize },
 }

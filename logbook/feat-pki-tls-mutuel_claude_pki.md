@@ -21,3 +21,8 @@
 - **Résolution** (selon les logbooks de `feat/supervision-systeme` et `feat/mjtv-accueil`) : garder les trois fonctionnalités (`certificats`, `home`, `supervision`) par ordre alphabétique, aucune modification de leur code ; `Cargo.lock` repris de `dev` puis régénéré par `cargo build`.
 - **Tests après fusion** : `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings`, `cargo test --workspace` : OK.
 - **Non fait** : écran UI des certificats (#49, maquette à valider d'abord), liaison réelle du serveur maison (#26), association Majordome (#24), comptes (#12).
+
+### 2026-12-18 · seconde fusion de `dev` (conflits)
+- `dev` avait encore avancé (lancement des apps #9, catalogue SQLite). Conflits : `Cargo.lock` et `src-tauri/src/lib.rs`.
+- **Résolution** (logbooks `feat-lancement-apps`, `feat-sqlite-catalogue`) : garder `Core::open` avec repli sur une base en mémoire (dev), puis envelopper le cœur dans un `Arc` partagé avec le serveur HTTPS. Les commandes Tauri de `launch.rs` passent de `State<Core>` à `State<Arc<Core>>`, sans autre changement de logique. `Cargo.lock` repris de `dev` puis régénéré.
+- **Tests après fusion** : fmt, clippy `-D warnings`, `cargo test --workspace` : OK.

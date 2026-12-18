@@ -2065,6 +2065,7 @@ dependencies = [
  "mjq-hal",
  "rusqlite",
  "serde",
+ "serde_json",
  "thiserror 2.0.21",
 ]
 
@@ -2104,9 +2105,11 @@ dependencies = [
  "mjq-api",
  "mjq-core",
  "mjq-hal",
+ "serde",
  "tauri",
  "tauri-build",
  "tokio",
+ "url",
 ]
 
 [[package]]

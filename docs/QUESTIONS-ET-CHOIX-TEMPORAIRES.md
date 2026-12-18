@@ -21,6 +21,7 @@
 | C8 | Un Log Book par branche dans `logbook/` (skill agile) ; M0 rattrapé après coup. | Demande de Jade (skills). | — |
 | C6 | PKI personnelle, certificats client et renouvellement automatique des certificats serveur : traités par un fil séparé (demande de Jade). | Hors périmètre du socle M0. | — |
 | C7 | Apparence : réglages dans `localStorage` (clé `mjqbe.appearance`), thèmes définis par `data-theme` sur `<html>`. Tailles de texte 0,9 / 1 / 1,2 / 1,4. Les 10 noms/couleurs de thèmes sont de ma proposition. | Comptes et base pas encore là ; à Jade de valider palettes et noms. Passera par utilisateur avec #6/#12. | #10 |
+| CAT-C1 | Ordre des apps du catalogue = ordre d'insertion (pas de colonne `position` dans `apps`) ; ids du seed en français (`navigateur`, `meteo`, `parametres`). | Modèle de #53 conservé ; l'admin (#19) ajoutera un ordre si besoin. | #6 |
 
 
 ## Accueil MJTV et navigation (#7, #8)
@@ -45,6 +46,28 @@
 | H-C6 | Sans lanceur installé (#9 pas encore fusionné), « Ouvrir » affiche un écran « Ouverture de… » ; Retour ou Accueil ramène à la tuile. | Permet de tester le parcours complet dès maintenant. | #7 #9 |
 | H-C7 | Rangée « Pour vous » : 4 cartes factices hors ligne, avec la mention « Exemples hors ligne ». | Vraie source en cache en M6 (#28). | #7 #28 |
 | H-C8 | Accueil = fonctionnalité `home` (ordre 0, mode TV) via le point d'extension ; le menu latéral actuel de la coque reste en place jusqu'au tiroir de #11. | Pas de doublon avec le fil du menu latéral. | #7 #11 |
+
+
+## Lancement des apps et retour à l'accueil (#9)
+
+### Questions ouvertes
+
+| # | Question | Contexte |
+|---|---|---|
+| L-Q1 | Faut-il installer Chromium dans l'image du hub (≈ 430 Mio de mémoire en lecture) ou l'indiquer seulement dans le guide ? | Sans Chromium, une app `web-drm` affiche un message clair et rien ne plante. |
+| L-Q2 | Netflix/Disney+ (Widevine) fonctionnent-ils avec le Chromium de Pi OS en 64 bits ? | Non testable sur le PC de dev ; à vérifier sur le Pi (hors M1). |
+| L-Q3 | L'extension Chromium (`--load-extension`) restera-t-elle acceptée par les futures versions de Chromium ? | Fonctionne avec le Chromium libre utilisé ici ; les builds Google Chrome récents l'ignorent. Repli prévu si besoin : un petit service lié à Wayland. |
+
+### Choix temporaires
+
+| # | Choix | Pourquoi | Réf. |
+|---|---|---|---|
+| L-C1 | Apps `web` et `server` : fenêtre Tauri plein écran **sans accès aux commandes MJQbe** ; la touche Accueil navigue vers `mjqbe-home://home`, interceptée par `on_navigation`. | Aucun raccourci global (inopérant sous Wayland/Cage) ; le site distant n'obtient aucun pouvoir sur le hub. | #9 |
+| L-C2 | Apps `web-drm` : Chromium en kiosque avec une mini-extension (embarquée, écrite dans `$XDG_RUNTIME_DIR/mjqbe-kiosk/`) qui ferme la fenêtre sur Accueil/BrowserHome/F1 ; « Home » reste utilisable dans un champ de saisie. | Chromium se ferme avec sa dernière fenêtre ; aucune dépendance supplémentaire. | #9 |
+| L-C3 | Seules les adresses `http(s)://` sont ouvertes (sinon `invalid-url`) ; l'adresse est passée après `--` à Chromium. | Un catalogue modifiable ne doit pas pouvoir ouvrir `file://` ni injecter des options. | #9 |
+| L-C4 | Mémoire mesurée en PSS (`smaps_rollup`) sur tout le groupe de processus ; arrêt par SIGTERM puis SIGKILL après 1,5 s. | La somme des RSS compte plusieurs fois les pages partagées de Chromium. | #9 |
+| L-C5 | Un seul Chromium à la fois ; un nouveau lancement ferme le précédent. | Pi 4 2 Go. | #9 |
+| L-C6 | `launcher` est enregistré côté Rust (manifeste) sans page côté UI ; son code UI est dans `ui/src/lib/launcher/`. | Il n'a pas d'écran propre : c'est un service utilisé par l'accueil. | #9 |
 
 ## Menu latéral et zone Connecté (#11)
 | # | Choix | Pourquoi | Réf. |
