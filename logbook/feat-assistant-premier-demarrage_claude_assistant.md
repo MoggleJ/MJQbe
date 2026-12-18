@@ -14,3 +14,6 @@
 - **Pas d'étape TV/PS4** (hors périmètre), vérifié par un test.
 - **Tests** : vitest 47 OK, svelte-check, i18n:check OK. Bout en bout Playwright (API mock `MJQ_MOCK_REMOTE=inconnue` + Vite) : parcours des 8 étapes, apprentissage complet de 7 touches au clavier simulé, thème Océan conservé après rechargement, `wizard_done` écrit, aucune erreur console.
 - **Non vérifié** : pilotage de l'assistant avec une vraie télécommande IR ; le critère « relance par l'admin » est sans contrôle de rôle tant que #12/#19 manquent.
+
+### 2026-12-18 · fusion de `feat/telecommande-ir` (qui contient `dev` avec #55)
+- Fusion automatique, sans conflit. Tests après fusion : clippy, `cargo test --workspace`, svelte-check, vitest, `i18n:check` OK.
