@@ -9,6 +9,7 @@ pub mod db;
 pub mod devices;
 pub mod feature;
 pub mod features;
+pub mod store;
 
 use std::path::{Path, PathBuf};
 
@@ -36,6 +37,8 @@ pub struct Core {
     hal: Hal,
     features: FeatureRegistry,
     db: Db,
+    store: store::Store,
+    remote: features::remote::RemoteService,
 }
 
 /// Nom du fichier de base dans le dossier de données.
@@ -56,12 +59,19 @@ pub fn data_dir() -> PathBuf {
 }
 
 impl Core {
-    /// Cœur avec les fonctionnalités intégrées.
+    /// Cœur avec les fonctionnalités intégrées, sur une base en mémoire.
     pub fn new(hal: Hal) -> Self {
+        Self::with_data_dir(hal, data_dir())
+    }
+
+    /// Comme [`Core::new`], avec un dossier de données choisi (tests).
+    pub fn with_data_dir(hal: Hal, data_dir: PathBuf) -> Self {
         let mut features = FeatureRegistry::new();
         features::register_builtin(&mut features)
             .expect("les fonctionnalités intégrées ont des identifiants uniques");
-        Self::with_features(hal, features)
+        let db = Db::open_in_memory().expect("SQLite en mémoire");
+        db::seed_sample_catalog(&db.conn()).expect("catalogue d'exemple");
+        Self::build(hal, features, db, data_dir)
     }
 
     /// Cœur avec un registre fourni (tests, builds allégés) et une base en
@@ -69,13 +79,18 @@ impl Core {
     pub fn with_features(hal: Hal, features: FeatureRegistry) -> Self {
         let db = Db::open_in_memory().expect("SQLite en mémoire");
         db::seed_sample_catalog(&db.conn()).expect("catalogue d'exemple");
-        Self { hal, features, db }
+        Self::build(hal, features, db, data_dir())
     }
 
     /// Cœur sur la base du fichier `path` : créée et migrée au premier
     /// lancement, catalogue d'exemple inséré seulement si elle est vide.
+    /// Les réglages et la télécommande vivent dans le même dossier.
     pub fn open(hal: Hal, path: &Path) -> DbResult<Self> {
-        if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
+        let dir = path
+            .parent()
+            .filter(|d| !d.as_os_str().is_empty())
+            .map(Path::to_path_buf);
+        if let Some(dir) = &dir {
             std::fs::create_dir_all(dir).map_err(db::DbError::Io)?;
         }
         let db = Db::open(path)?;
@@ -83,7 +98,28 @@ impl Core {
         let mut features = FeatureRegistry::new();
         features::register_builtin(&mut features)
             .expect("les fonctionnalités intégrées ont des identifiants uniques");
-        Ok(Self { hal, features, db })
+        Ok(Self::build(hal, features, db, dir.unwrap_or_else(data_dir)))
+    }
+
+    fn build(hal: Hal, features: FeatureRegistry, db: Db, data_dir: PathBuf) -> Self {
+        let remote = features::remote::RemoteService::new(hal.ir(), &data_dir);
+        let store = store::Store::open(data_dir);
+        Self {
+            hal,
+            features,
+            db,
+            store,
+            remote,
+        }
+    }
+
+    /// Réglages simples (provisoire, voir `store`).
+    pub fn store(&self) -> &store::Store {
+        &self.store
+    }
+
+    pub fn remote(&self) -> &features::remote::RemoteService {
+        &self.remote
     }
 
     pub fn db(&self) -> &Db {

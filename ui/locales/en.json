@@ -52,6 +52,53 @@
       "close": "Close"
     }
   },
+  "remote": {
+    "title": "Remote",
+    "unreachable": "The MJQbe core is not responding. Try again in a moment.",
+    "no_receiver": "No infrared receiver detected. Plug it in, then reopen this page.",
+    "current_profile": "Current profile: {name} ({keys} keys).",
+    "no_profile": "No remote set up yet.",
+    "simulated_hint": "Simulated mode: the PC keyboard plays the remote (arrows, Enter, Esc, Home, + − M, space for another key).",
+    "start": "Set up my remote",
+    "redo": "Redo setup",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "listening": "Press any key on your remote",
+    "listening_hint": "MJQbe recognises the brand from the first key.",
+    "proposed": "{brand} remote recognised",
+    "proposed_hint": "Press OK to use this profile, or any other key to teach the keys yourself.",
+    "use_profile": "Use this profile",
+    "learn_instead": "Teach the keys",
+    "learning_progress": "Key {done} of {total} learned",
+    "press_key": "Press the {key} key",
+    "optional_hint": "Optional: press OK to skip.",
+    "skip": "Skip",
+    "restart": "Start over",
+    "review": "Everything is learned",
+    "review_hint": "Press OK to save, or Back to start over.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Remote ready.",
+    "failed": "Setup failed. Check the receiver and try again.",
+    "keys": {
+      "up": "Up",
+      "down": "Down",
+      "left": "Left",
+      "right": "Right",
+      "ok": "OK",
+      "back": "Back",
+      "home": "Home",
+      "volume_up": "Volume +",
+      "volume_down": "Volume −",
+      "mute": "Mute"
+    },
+    "notice": {
+      "already_used": "That key is already used for \"{key}\". Pick another one.",
+      "other_remote": "That press came from a different remote. Keep using the same one.",
+      "required": "This key is required to navigate.",
+      "error": "Error: {message}"
+    }
+  },
   "ps4": {
     "title": "PS4",
     "unknown": "unknown",

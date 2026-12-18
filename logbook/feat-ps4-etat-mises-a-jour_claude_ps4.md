@@ -26,3 +26,8 @@
 - **Tests** : `cargo test --workspace`, clippy `-D warnings`, `npm run check`, `npm test` (59), `npm run i18n:check`, build UI : OK. Test réseau réel en local : une fausse console UDP sur 127.0.0.1 reçoit exactement la requête de découverte et rien d'autre, et ses champs sont lus.
 - **Problème** : `svelte-check` signalait des modules `@tauri-apps/api` introuvables (dépendance ajoutée par un autre fil dans `dev`) : `npm install` résout.
 - **Non vérifié** : une vraie PS4 (critère d'acceptation 1) ; rendu visuel de la carte ; lecture de la liste Sony.
+
+### 2026-12-18 · fusion de `dev` (conflits)
+- `dev` a reçu la PR #57 (télécommande IR, fil IR) : conflits dans `crates/mjq-hal/src/lib.rs`, `crates/mjq-api/{Cargo.toml,src/lib.rs}`, `ui/locales/{fr,en}.json`. Logbook lu : `feat-telecommande-ir` ajoute `ir`/`network` au `Hal`, un serveur `serve()` avec CORS dans l'API et un bloc `remote` dans les textes.
+- **Résolution** : garder tous les ajouts des deux côtés. `Hal` : champs `ir`, `network`, `processes` de `dev` + mon champ `ps4` (aussi dans `Hal::custom`, avec une découverte vide). API : code de `dev` conservé, ma route `/api/v1/devices` inchangée. Textes : fichiers de `dev` repris puis mon bloc `ps4` rajouté par script JSON (aucune clé de l'autre fil supprimée).
+- **Tests après fusion** : clippy `-D warnings`, `cargo test --workspace` (90), `npm run check`, `npm test` (60), `i18n:check` : OK.
