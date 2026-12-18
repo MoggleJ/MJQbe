@@ -1,0 +1,42 @@
+{
+  "title": "Home",
+  "search": {
+    "label": "Search for an app",
+    "placeholder": "Search an app…",
+    "results": "Results",
+    "none": "No app found."
+  },
+  "filter": {
+    "label": "Categories",
+    "all": "All",
+    "favorites": "Favorites"
+  },
+  "sections": {
+    "favorites": "Favorites",
+    "allApps": "All apps",
+    "forYou": "For you",
+    "forYouNote": "Offline samples until the real source is ready"
+  },
+  "favorites": {
+    "empty": "No favorites yet. Pick an app, then “Add to favorites”.",
+    "add": "Add to favorites",
+    "remove": "Remove from favorites",
+    "badge": "Favorite"
+  },
+  "actions": {
+    "bar": "Selected app",
+    "open": "OK · Open",
+    "noneSelected": "No app selected"
+  },
+  "tags": {
+    "new": "New",
+    "live": "Live",
+    "old": "Rediscover"
+  },
+  "launch": {
+    "opening": "Opening {name}…",
+    "notReady": "App launching is coming soon. The Home or Back key brings you back here.",
+    "back": "Back to home"
+  },
+  "uncategorized": "Uncategorised"
+}
