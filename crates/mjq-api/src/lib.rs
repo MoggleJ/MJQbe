@@ -4,42 +4,45 @@
 //! pas encore démarré par l'application : l'écoute sur 127.0.0.1 et le LAN,
 //! les sessions et l'API Majordome arrivent avec l'issue #14.
 
+pub mod admin;
+pub mod auth;
+pub mod state;
+
 use std::sync::Arc;
 
-use axum::{Json, Router, extract::State, http::StatusCode, routing::get};
+use axum::{Json, Router, extract::State, routing::get};
+use mjq_core::clock::Clock;
+use mjq_core::db::Db;
 use mjq_core::feature::{FeatureManifest, Permission};
-use mjq_core::features::supervision::Health;
 use mjq_core::{AppInfo, Core};
 
-/// Construit le routeur de l'API.
+pub use state::Hub;
+
+/// Routeur avec une base en mémoire (tests de l'API de base).
 pub fn router(core: Arc<Core>) -> Router {
+    let db = Arc::new(Db::open_in_memory().expect("base en mémoire"));
+    router_with(Hub::new(core, db, Clock::system(), false))
+}
+
+/// Construit le routeur de l'API sur un [`Hub`] (cœur + base + services).
+pub fn router_with(hub: Arc<Hub>) -> Router {
     Router::new()
         .route("/api/v1/health", get(health))
         .route("/api/v1/features", get(features))
-        .route(
-            "/api/v1/features/supervision/health",
-            get(supervision_health),
-        )
-        .with_state(core)
-}
-
-/// Santé du hub. TODO(#14, #19) : réserver à la session admin ; tant que le
-/// serveur n'écoute que sur 127.0.0.1 et n'est pas démarré, rien n'est exposé.
-async fn supervision_health(State(core): State<Arc<Core>>) -> Result<Json<Health>, StatusCode> {
-    core.health()
-        .map(Json)
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)
+        .merge(auth::routes())
+        .merge(admin::routes(hub.clone()))
+        .with_state(hub)
 }
 
 /// Une fonctionnalité qui expose des routes les ajoute ici, dans son propre
 /// préfixe `/api/v1/features/<id>/…` (voir `docs/ajouter-une-fonctionnalite.md`).
-async fn features(State(core): State<Arc<Core>>) -> Json<Vec<FeatureManifest>> {
+async fn features(State(hub): State<Arc<Hub>>) -> Json<Vec<FeatureManifest>> {
     // Les sessions arrivent avec #14 : d'ici là, vue « tout le monde ».
-    Json(core.visible_features(Permission::Everyone))
+    Json(hub.core.visible_features(Permission::Everyone))
 }
 
-async fn health(State(core): State<Arc<Core>>) -> Json<AppInfo> {
-    Json(core.info())
+async fn health(State(hub): State<Arc<Hub>>) -> Json<AppInfo> {
+    Json(hub.core.info())
 }
 
 #[cfg(test)]
@@ -79,24 +82,5 @@ mod tests {
         let body = to_bytes(response.into_body(), 4096).await.unwrap();
         let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
         assert!(json.as_array().unwrap().iter().any(|f| f["id"] == "about"));
-    }
-
-    #[tokio::test]
-    async fn supervision_health_returns_levels() {
-        let core = Arc::new(Core::new(Hal::new(HalKind::Mock)));
-        let response = router(core)
-            .oneshot(
-                Request::get("/api/v1/features/supervision/health")
-                    .body(Body::empty())
-                    .unwrap(),
-            )
-            .await
-            .unwrap();
-        assert_eq!(response.status(), StatusCode::OK);
-        let body = to_bytes(response.into_body(), 8192).await.unwrap();
-        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
-        assert_eq!(json["level"], "ok");
-        assert!(json["memory"]["used_percent"].as_f64().unwrap() > 0.0);
-        assert_eq!(json["services"][0]["name"], "mjqbe");
     }
 }
