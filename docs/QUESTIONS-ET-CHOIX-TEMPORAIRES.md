@@ -29,6 +29,9 @@
 | R-C4 | Touches obligatoires pour naviguer : haut, bas, gauche, droite, OK, retour. Accueil et volume facultatifs (OK les passe). | Évite de bloquer l'apprentissage sur une télécommande sans touche Accueil. | #22 |
 | R-C5 | Réglage annulé et keymap rétablie si l'interface ne demande plus l'état pendant 15 s. | La télécommande ne doit jamais rester muette après un plantage de l'UI. | #22 |
 | R-C6 | Page de réglage de la télécommande ajoutée comme fonctionnalité `remote` du menu, en attendant Paramètres (#18). | #18 n'est pas encore fait ; la page sera déplacée en section de Paramètres. | #22 |
+| R-C7 | Assistant : étapes Serveur, Majordome (association) et Compte administrateur affichent une information et se passent. | Leurs backends arrivent avec M5 et #12 ; l'assistant est utilisable dès maintenant. | #23 |
+| R-C8 | Si le cœur ne répond pas au démarrage, le hub ouvre MJTV sans assistant. | Le hub ne doit jamais être bloqué par l'assistant. | #23 |
+| R-C9 | Bouton « Relancer l'assistant » dans la page Télécommande, sans contrôle de rôle. | Réservé à l'admin quand les comptes existeront (#12, #19). | #23 |
 | CAT-C1 | Ordre des apps du catalogue = ordre d'insertion (pas de colonne `position` dans `apps`) ; ids du seed en français (`navigateur`, `meteo`, `parametres`). | Modèle de #53 conservé ; l'admin (#19) ajoutera un ordre si besoin. | #6 |
 
 
@@ -108,3 +111,22 @@
 | R-C7 | Assistant : étapes Serveur, Majordome (association) et Compte administrateur affichent une information et se passent. | Leurs backends arrivent avec M5 et #12 ; l'assistant est utilisable dès maintenant. | #23 |
 | R-C8 | Si le cœur ne répond pas au démarrage, le hub ouvre MJTV sans assistant. | Le hub ne doit jamais être bloqué par l'assistant. | #23 |
 | R-C9 | Bouton « Relancer l'assistant » dans la page Télécommande, sans contrôle de rôle. | Réservé à l'admin quand les comptes existeront (#12, #19). | #23 |
+
+## PKI personnelle et TLS mutuel (`docs/securite-pki.md`, #44 à #49)
+
+| # | Choix temporaire ou question | Réf. |
+|---|---|---|
+| P-C1 | Clé racine chiffrée par une phrase de secours (papier) ; clé de l'AC intermédiaire lisible par l'utilisateur `mjqbe` seul (0600) pour des renouvellements sans intervention. | #45 |
+| P-C2 | Durées : racine 20 ans, intermédiaire 10 ans, hub 90 jours (renouvelé à 30 jours), client 1 an (2 ans max), CRL 14 jours. | #45 |
+| P-C3 | Premier démarrage : phrase de secours et premier certificat admin (`admin.p12` + mot de passe) écrits dans `premier-demarrage/` en attendant l'assistant (#23). | #45 #49 |
+| P-C4 | En attendant les comptes (#12), seul le compte « admin » est administrateur ; l'API des certificats accepte n'importe quel nom de compte. | #47 #12 |
+| P-C5 | Un seul port HTTPS (8443). Certificat client demandé mais non obligatoire à la poignée de main, exigé par la garde HTTP (sinon l'enrôlement par lien serait impossible). | #46 |
+| P-C6 | Écran du hub (127.0.0.1) en TLS sans certificat client ; ses droits viendront de la session (#14). | #46 #14 |
+| P-C7 | ECDSA P-256 et `ring` (léger, sans C++) ; pas de post-quantique pour l'instant. | #45 |
+| P-C8 | En-tête `X-MJQ-CSRF` exigé sur toute requête qui modifie. | #46 |
+| P-C9 | Majordome : épinglage de l'AC et non du certificat du hub. | #48 |
+| P-C10 | **Exception provisoire à « HTTPS seulement »** : l'API en clair sur 127.0.0.1 (`mjq_api::serve`, ajoutée par le fil de la télécommande IR) reste, car la fenêtre n'a pas encore de moyen d'approuver l'AC MJQbe. Elle n'écoute que la boucle locale, jamais le réseau. À remplacer par la session locale (#14) ou l'IPC Tauri. | #14 #46 |
+| P-Q1 | Phrase de secours sur papier suffit-elle, ou préférez-vous la clé racine sur une clé USB hors du hub ? | #45 |
+| P-Q2 | L'écran de la TV peut-il créer des certificats sans certificat (admin local), ou seulement via l'assistant ? | #49 |
+| P-Q3 | Navigateurs et appareils à tester en priorité pour le guide d'import (Firefox, Chrome, iPhone, Android) ? | #44 |
+| P-Q4 | Maquette de l'écran « Certificats » à valider avant le code (#49). | #49 |
