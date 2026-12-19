@@ -160,9 +160,9 @@
 | P-C8 | En-tête `X-MJQ-CSRF` exigé sur toute requête qui modifie. | #46 |
 | P-C9 | Majordome : épinglage de l'AC et non du certificat du hub. | #48 |
 | P-C10 | **Exception provisoire à « HTTPS seulement »** : l'API en clair sur 127.0.0.1 (`mjq_api::serve`, ajoutée par le fil de la télécommande IR) reste, car la fenêtre n'a pas encore de moyen d'approuver l'AC MJQbe. Elle n'écoute que la boucle locale, jamais le réseau. À remplacer par la session locale (#14) ou l'IPC Tauri. | #14 #46 |
-| P-Q1 | Phrase de secours sur papier suffit-elle, ou préférez-vous la clé racine sur une clé USB hors du hub ? | #45 |
+| P-Q1 | ~~Phrase sur papier ou clé USB ?~~ **Réglé (Jade, 2026-12-19) : papier.** | #45 |
 | P-Q2 | L'écran de la TV peut-il créer des certificats sans certificat (admin local), ou seulement via l'assistant ? | #49 |
-| P-Q3 | Navigateurs et appareils à tester en priorité pour le guide d'import (Firefox, Chrome, iPhone, Android) ? | #44 |
+| P-Q3 | ~~Navigateurs à tester~~ **Réglé (Jade, 2026-12-19) : Firefox, Chrome et « Explorer »** (compris comme Edge, Internet Explorer ne gérant plus TLS moderne : à confirmer). Essais réels : voir `docs/securite-pki.md`, section « Essais de navigateurs ». | #44 |
 | P-Q4 | Maquette de l'écran « Certificats » à valider avant le code (#49). | #49 |
 
 | # | Question / suite (comptes, admin, Majordome) | Réf. |

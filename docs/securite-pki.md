@@ -70,6 +70,17 @@ Perte ou vol de l'appareil : demandez à l'admin de **révoquer** le certificat.
 - **Serveur maison (facultatif)** : l'admin crée un certificat d'appareil (`kind: "device"`, avec ses noms DNS/IP). Le serveur le reçoit avec l'AC racine et n'accepte que les clients MJQbe. Le hub s'y connecte avec **sa propre identité** (TLS mutuel). Sans serveur configuré : aucune erreur.
 - **Majordome** : à l'association (#24), il reçoit un certificat d'appareil ECDSA P-256 et l'AC racine, qu'il épingle. Choix : on épingle l'**AC** et non le certificat du hub, sinon le renouvellement tous les 90 jours casserait le lien (voir `docs/majordome-fonctionnalites.md`).
 
+## Essais de navigateurs
+
+Script `scripts/test-navigateurs.mjs` (Playwright) contre un vrai hub (`cargo run -p mjq-api --example serve_tls`) : sans certificat 403, avec certificat accès, création, enrôlement unique, révocation, HTTP en clair refusé. Il faut joindre le hub par son adresse réseau, pas par 127.0.0.1 (la boucle locale est dispensée de certificat, P-C6).
+
+| Navigateur | Essai | Résultat (2026-12-19) |
+|---|---|---|
+| Chromium (moteur de Chrome et Edge) | automatisé, 12 contrôles | **OK** |
+| Firefox | script prêt, navigateur absent du conteneur de développement | **non testé** : à lancer sur votre PC (`npx playwright install firefox`) |
+| Edge / Chrome sous Windows | magasin de certificats de Windows | **non testé** : l'import manuel (guide ci-dessus) reste à vérifier à la main |
+| Internet Explorer | — | non pris en charge : plus de TLS moderne ; utiliser Edge |
+
 ## Limites connues
 
 - ECDSA P-256 et `ring` : pas d'échange de clés post-quantique. `aws-lc-rs` pourra être préféré plus tard.
