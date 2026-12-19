@@ -139,6 +139,12 @@
 | R-C8 | Si le cœur ne répond pas au démarrage, le hub ouvre MJTV sans assistant. | Le hub ne doit jamais être bloqué par l'assistant. | #23 |
 | R-C9 | Bouton « Relancer l'assistant » dans la page Télécommande, sans contrôle de rôle. | Réservé à l'admin quand les comptes existeront (#12, #19). | #23 |
 
+## Sauvegarde de la base (#34)
+
+- **C-BAK-1** : seules les fonctions `Db::backup_to` / `Db::restore_from` sont livrées, avec leurs tests. **Aucune route API** tant que #14 et #19 (session admin) n'existent pas : restaurer une base sans contrôle d'accès serait dangereux.
+- **Q-BAK-1** : l'écran admin « Exporter / Importer » et l'essai sur un Pi propre attendent #19 et #31. Faut-il chiffrer le fichier de sauvegarde (il contient les empreintes de mots de passe) ? Par défaut : non, mais l'admin sera averti de le garder en lieu sûr.
+
+
 ## PKI personnelle et TLS mutuel (`docs/securite-pki.md`, #44 à #49)
 
 | # | Choix temporaire ou question | Réf. |
