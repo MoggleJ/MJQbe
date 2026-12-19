@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["src-tauri", "crates/mjq-core", "crates/mjq-api", "crates/mjq-hal"]
+members = ["src-tauri", "crates/mjq-core", "crates/mjq-api", "crates/mjq-hal", "crates/mjq-pki"]
 
 [workspace.package]
 version = "0.1.0"
@@ -13,11 +13,14 @@ repository = "https://github.com/MoggleJ/MJQbe"
 mjq-core = { path = "crates/mjq-core" }
 mjq-api = { path = "crates/mjq-api" }
 mjq-hal = { path = "crates/mjq-hal" }
+mjq-pki = { path = "crates/mjq-pki" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+argon2 = { version = "0.5", features = ["std"] }
+sha2 = "0.10"
 rusqlite = { version = "0.44", features = ["bundled", "backup"] }
-axum = { version = "0.8", default-features = false, features = ["json", "tokio", "http1"] }
+axum = { version = "0.8", default-features = false, features = ["json", "tokio", "http1", "query"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "rt", "net", "time"] }
 tower = { version = "0.5", features = ["util"] }
 

@@ -12,6 +12,8 @@ serde.workspace = true
 serde_json.workspace = true
 rusqlite.workspace = true
 thiserror.workspace = true
+argon2.workspace = true
+sha2.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true

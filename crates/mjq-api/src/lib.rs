@@ -1,8 +1,15 @@
 //! API HTTP de MJQbe (`/api/v1`).
 //!
-//! Jalon M0 : seulement le routeur et `GET /api/v1/health`. Le serveur n'est
-//! pas encore démarré par l'application : l'écoute sur 127.0.0.1 et le LAN,
-//! les sessions et l'API Majordome arrivent avec l'issue #14.
+//! Routeur (`GET /api/v1/health`, `/api/v1/features`) et écoute réseau
+//! [`lan`] : HTTPS seulement, TLS mutuel avec la PKI de `mjq-pki` (#45, #46).
+//! Les sessions et l'API Majordome arrivent avec #14 et #25.
+
+pub mod lan;
+
+pub mod admin;
+pub mod auth;
+pub mod majordome;
+pub mod state;
 
 use std::sync::Arc;
 
@@ -16,13 +23,15 @@ use axum::{
     routing::{get, post},
 };
 use mjq_core::catalog::Catalog;
+use mjq_core::clock::Clock;
 use mjq_core::devices::Ps4Status;
 use mjq_core::feature::{FeatureManifest, Permission};
 use mjq_core::features::remote::{Action, RemoteError, RemoteStatus, SessionView};
-use mjq_core::features::supervision::Health;
 use mjq_core::{AppInfo, Core};
+
 use mjq_hal::ir::MockButton;
 use serde::{Deserialize, Serialize};
+pub use state::Hub;
 
 /// Adresse d'écoute locale (la fenêtre TV). L'accès LAN en HTTPS arrive avec #14.
 pub const LOCAL_ADDR: &str = "127.0.0.1:8080";
@@ -69,19 +78,35 @@ async fn cors(req: Request<Body>, next: Next) -> Response {
         h.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin);
         h.insert(
             header::ACCESS_CONTROL_ALLOW_METHODS,
-            HeaderValue::from_static("GET, POST, OPTIONS"),
+            HeaderValue::from_static("GET, POST, PUT, DELETE, OPTIONS"),
         );
         h.insert(
             header::ACCESS_CONTROL_ALLOW_HEADERS,
-            HeaderValue::from_static("content-type"),
+            HeaderValue::from_static("content-type, x-mjq-csrf"),
+        );
+        h.insert(
+            header::ACCESS_CONTROL_ALLOW_CREDENTIALS,
+            HeaderValue::from_static("true"),
         );
         h.insert(header::VARY, HeaderValue::from_static("Origin"));
     }
     response
 }
 
-/// Construit le routeur de l'API.
+/// Construit le routeur de l'API (cœur + comptes, sur la base du cœur).
 pub fn router(core: Arc<Core>) -> Router {
+    router_with(shared_hub(&core))
+}
+
+/// Le [`Hub`] unique du cœur : l'écoute locale et l'écoute LAN partagent les
+/// mêmes sessions, la même réauthentification admin et le même code
+/// d'association du Majordome.
+pub fn shared_hub(core: &Arc<Core>) -> Arc<Hub> {
+    (*core.service(|| Hub::new(core.clone(), Clock::system(), false))).clone()
+}
+
+/// Construit le routeur de l'API sur un [`Hub`] (cœur + services SQLite).
+pub fn router_with(hub: Arc<Hub>) -> Router {
     Router::new()
         .route("/api/v1/health", get(health))
         .route("/api/v1/features", get(features))
@@ -94,25 +119,17 @@ pub fn router(core: Arc<Core>) -> Router {
         .route("/api/v1/wizard", get(wizard_get).post(wizard_set))
         .route("/api/v1/catalog", get(catalog))
         .route("/api/v1/devices", get(devices))
-        .route(
-            "/api/v1/features/supervision/health",
-            get(supervision_health),
-        )
+        .merge(auth::routes())
+        .merge(admin::routes(hub.clone()))
+        .merge(majordome::routes(hub.clone()))
         .layer(middleware::from_fn(cors))
-        .with_state(core)
-}
-
-/// Santé du hub. TODO(#14, #19) : réserver à la session admin ; tant que le
-/// serveur n'écoute que sur 127.0.0.1 et n'est pas démarré, rien n'est exposé.
-async fn supervision_health(State(core): State<Arc<Core>>) -> Result<Json<Health>, StatusCode> {
-    core.health()
-        .map(Json)
-        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)
+        .with_state(hub)
 }
 
 /// Appareils du réseau (PS4, lecture seule). La découverte attend les
 /// réponses environ une seconde : elle tourne hors du fil asynchrone.
-async fn devices(State(core): State<Arc<Core>>) -> Result<Json<Devices>, StatusCode> {
+async fn devices(State(hub): State<Arc<Hub>>) -> Result<Json<Devices>, StatusCode> {
+    let core = hub.core.clone();
     let ps4 = tokio::task::spawn_blocking(move || core.ps4_status())
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
@@ -128,9 +145,9 @@ struct Devices {
 
 /// Une fonctionnalité qui expose des routes les ajoute ici, dans son propre
 /// préfixe `/api/v1/features/<id>/…` (voir `docs/ajouter-une-fonctionnalite.md`).
-async fn features(State(core): State<Arc<Core>>) -> Json<Vec<FeatureManifest>> {
+async fn features(State(hub): State<Arc<Hub>>) -> Json<Vec<FeatureManifest>> {
     // Les sessions arrivent avec #14 : d'ici là, vue « tout le monde ».
-    Json(core.visible_features(Permission::Everyone))
+    Json(hub.core.visible_features(Permission::Everyone))
 }
 
 type ApiResult<T> = Result<Json<T>, (StatusCode, String)>;
@@ -143,12 +160,12 @@ fn remote_error(err: RemoteError) -> (StatusCode, String) {
     (status, err.to_string())
 }
 
-async fn remote_status(State(core): State<Arc<Core>>) -> Json<RemoteStatus> {
-    Json(core.remote().status())
+async fn remote_status(State(hub): State<Arc<Hub>>) -> Json<RemoteStatus> {
+    Json(hub.core.remote().status())
 }
 
-async fn remote_start(State(core): State<Arc<Core>>) -> ApiResult<SessionView> {
-    core.remote().start().map(Json).map_err(remote_error)
+async fn remote_start(State(hub): State<Arc<Hub>>) -> ApiResult<SessionView> {
+    hub.core.remote().start().map(Json).map_err(remote_error)
 }
 
 #[derive(Deserialize)]
@@ -157,17 +174,19 @@ struct ActionBody {
 }
 
 async fn remote_action(
-    State(core): State<Arc<Core>>,
+    State(hub): State<Arc<Hub>>,
     Json(body): Json<ActionBody>,
 ) -> ApiResult<SessionView> {
-    core.remote()
+    hub.core
+        .remote()
         .act(body.action)
         .map(Json)
         .map_err(remote_error)
 }
 
-async fn remote_cancel(State(core): State<Arc<Core>>) -> Result<StatusCode, (StatusCode, String)> {
-    core.remote()
+async fn remote_cancel(State(hub): State<Arc<Hub>>) -> Result<StatusCode, (StatusCode, String)> {
+    hub.core
+        .remote()
         .cancel()
         .map(|()| StatusCode::NO_CONTENT)
         .map_err(remote_error)
@@ -180,17 +199,18 @@ struct SimulateBody {
 
 /// Le clavier du PC de dev joue la télécommande (backend `mock` seulement).
 async fn remote_simulate(
-    State(core): State<Arc<Core>>,
+    State(hub): State<Arc<Hub>>,
     Json(body): Json<SimulateBody>,
 ) -> Result<StatusCode, (StatusCode, String)> {
-    core.remote()
+    hub.core
+        .remote()
         .simulate(body.button)
         .map(|()| StatusCode::NO_CONTENT)
         .map_err(|e| (StatusCode::NOT_IMPLEMENTED, e.to_string()))
 }
 
-async fn network(State(core): State<Arc<Core>>) -> Json<Vec<mjq_hal::network::NetworkInterface>> {
-    Json(core.hal().network().interfaces())
+async fn network(State(hub): State<Arc<Hub>>) -> Json<Vec<mjq_hal::network::NetworkInterface>> {
+    Json(hub.core.hal().network().interfaces())
 }
 
 #[derive(Serialize, Deserialize)]
@@ -198,18 +218,19 @@ struct WizardState {
     done: bool,
 }
 
-async fn wizard_get(State(core): State<Arc<Core>>) -> Json<WizardState> {
+async fn wizard_get(State(hub): State<Arc<Hub>>) -> Json<WizardState> {
     Json(WizardState {
-        done: core.store().get_bool("wizard_done"),
+        done: hub.core.store().get_bool("wizard_done"),
     })
 }
 
 /// Marque l'assistant terminé, ou le relance (`done: false`, admin : #12).
 async fn wizard_set(
-    State(core): State<Arc<Core>>,
+    State(hub): State<Arc<Hub>>,
     Json(body): Json<WizardState>,
 ) -> ApiResult<WizardState> {
-    core.store()
+    hub.core
+        .store()
         .set("wizard_done", body.done.into())
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     Ok(Json(body))
@@ -217,15 +238,15 @@ async fn wizard_set(
 
 /// Catalogue d'apps, au format `Catalog` de `ui/src/lib/catalog/types.ts`.
 /// Catégories et favoris personnels : avec les comptes (#12).
-async fn catalog(State(core): State<Arc<Core>>) -> Result<Json<Catalog>, StatusCode> {
-    core.catalog().map(Json).map_err(|err| {
+async fn catalog(State(hub): State<Arc<Hub>>) -> Result<Json<Catalog>, StatusCode> {
+    hub.core.catalog().map(Json).map_err(|err| {
         eprintln!("mjq-api : lecture du catalogue impossible : {err}");
         StatusCode::INTERNAL_SERVER_ERROR
     })
 }
 
-async fn health(State(core): State<Arc<Core>>) -> Json<AppInfo> {
-    Json(core.info())
+async fn health(State(hub): State<Arc<Hub>>) -> Json<AppInfo> {
+    Json(hub.core.info())
 }
 
 #[cfg(test)]
@@ -365,24 +386,6 @@ mod tests {
         assert!(r.headers().get("access-control-allow-origin").is_none());
         let body = to_bytes(r.into_body(), 1024).await.unwrap();
         assert_eq!(&body[..], br#"{"done":true}"#);
-    }
-
-    #[tokio::test]
-    async fn supervision_health_returns_levels() {
-        let response = router(test_core("supervision"))
-            .oneshot(
-                Request::get("/api/v1/features/supervision/health")
-                    .body(Body::empty())
-                    .unwrap(),
-            )
-            .await
-            .unwrap();
-        assert_eq!(response.status(), StatusCode::OK);
-        let body = to_bytes(response.into_body(), 8192).await.unwrap();
-        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
-        assert_eq!(json["level"], "ok");
-        assert!(json["memory"]["used_percent"].as_f64().unwrap() > 0.0);
-        assert_eq!(json["services"][0]["name"], "mjqbe");
     }
 
     #[tokio::test]

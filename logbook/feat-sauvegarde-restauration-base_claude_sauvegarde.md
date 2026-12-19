@@ -15,3 +15,9 @@
 - **Tests (7)** : sauvegarde puis restauration sur une base propre donne un contenu identique (toutes les tables : utilisateurs, catégories, apps, réglages) ; restauration qui annule des suppressions faites après la sauvegarde ; refus d'écraser ; fichier quelconque refusé sans toucher à la base ; base SQLite étrangère refusée ; schéma plus récent refusé ; schéma plus ancien migré. Un `.ok()` qui masquait d'éventuelles erreurs d'insertion dans le jeu d'essai a été retiré (tout passe sans).
 - **Résultats** : clippy `-D warnings` OK, `cargo test --workspace` 97 OK.
 - **Non fait / dépend d'autres issues** : écran admin Exporter/Importer (#19), essai sur un Pi propre (#31). Pas de route API (la protection admin n'existe pas encore : exposer une restauration sans session admin serait dangereux).
+
+### 2026-12-19 · fusion de `dev` (conflits)
+- `dev` a reçu les PR #63 (comptes), #64 (routes admin), #65 (routes Majordome). Logbooks lus : `feat-comptes-locaux`, `feat-api-admin`, `feat-majordome-api`.
+- **Conflits** : `Cargo.toml` (dépendances `argon2`, `sha2`, feature axum `query` de `dev` ; ma feature rusqlite `backup`) et `docs/QUESTIONS-ET-CHOIX-TEMPORAIRES.md` (sections en fin de fichier).
+- **Résolution** : `Cargo.toml` : lignes de `dev` conservées, feature `backup` ajoutée à la ligne rusqlite. Questions : toutes les sections gardées. Code non touché.
+- **Tests** : clippy `-D warnings` et `cargo test --workspace` (160) OK. Point d'attention : #19 (admin) existe maintenant dans `dev` ; la route d'export/import pourra être ajoutée dans une PR suivante, derrière la session admin.
