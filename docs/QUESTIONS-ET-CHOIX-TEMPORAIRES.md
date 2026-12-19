@@ -111,6 +111,14 @@
 | CA4 | Jetons de session et Majordome : 256 bits aléatoires, stockés en SHA-256 (pas Argon2). | Jetons déjà aléatoires ; recherche indexée. |
 | CA5 | Les logos embarqués (#6) restent dans l'interface (PR #50). | Éviter deux fils sur les mêmes fichiers. |
 
+| # | Choix temporaire (API, admin) | Pourquoi |
+|---|---|---|
+| CA6 | `POST /auth/pin` (choix de profil TV) existe côté API sans distinction d'interface ; le fil « serveur LAN » (#14) devra la limiter à 127.0.0.1. | L'écoute locale/LAN n'est pas encore dans cette PR. |
+| CA7 | Mode admin = réauthentification par mot de passe, valable 15 min, gardée en mémoire (perdue au redémarrage). | `docs/07` : « réauthentification pour entrer en mode admin ». |
+| CA8 | Barrière admin en middleware : un non-admin reçoit 401/403 avant toute lecture du corps. | Évite un 422 qui révèle la forme des routes. |
+| CA9 | `POST /setup/admin` crée le premier admin, refusé dès qu'un compte existe. | Assistant de premier démarrage (#23). |
+| Q3 | Faut-il limiter le débit des essais de mot de passe sur le LAN (en plus du journal) ? | Seul le PIN est bloqué pour l'instant. |
+
 ## PS4 (#29)
 
 - **Q-PS4-1** : peux-tu tester sur ta vraie PS4 ? Depuis la branche, avec `MJQ_HAL=linux`, la route `/api/v1/devices` doit montrer son nom, son état, le jeu en cours et sa version système. Le critère « une vraie PS4 est trouvée » ne peut pas être vérifié sans elle.

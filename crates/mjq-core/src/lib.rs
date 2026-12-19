@@ -7,6 +7,7 @@
 pub mod accounts;
 pub mod activity;
 pub mod catalog;
+pub mod catalog_admin;
 pub mod clock;
 pub mod db;
 pub mod devices;
@@ -15,6 +16,7 @@ pub mod features;
 pub mod store;
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use db::{Db, DbResult};
 use feature::{Availability, FeatureManifest, FeatureRegistry, Permission};
@@ -37,9 +39,13 @@ pub struct AppInfo {
 
 /// État partagé du cœur.
 pub struct Core {
+    /// Services partagés créés à la demande (voir [`Core::service`]).
+    services: std::sync::Mutex<
+        std::collections::HashMap<std::any::TypeId, Arc<dyn std::any::Any + Send + Sync>>,
+    >,
     hal: Hal,
     features: FeatureRegistry,
-    db: Db,
+    db: Arc<Db>,
     store: store::Store,
     remote: features::remote::RemoteService,
 }
@@ -108,9 +114,10 @@ impl Core {
         let remote = features::remote::RemoteService::new(hal.ir(), &data_dir);
         let store = store::Store::open(data_dir);
         Self {
+            services: Default::default(),
             hal,
             features,
-            db,
+            db: Arc::new(db),
             store,
             remote,
         }
@@ -127,6 +134,23 @@ impl Core {
 
     pub fn db(&self) -> &Db {
         &self.db
+    }
+
+    /// Poignée partagée sur la base (services de comptes, admin, Majordome).
+    /// Service partagé unique par type `T`, créé au premier appel. Sert aux
+    /// couches qui vivent au-dessus du cœur (l'API garde ainsi un seul état
+    /// pour l'écoute locale et l'écoute LAN).
+    pub fn service<T: Send + Sync + 'static>(&self, init: impl FnOnce() -> T) -> Arc<T> {
+        let mut map = self.services.lock().unwrap_or_else(|e| e.into_inner());
+        let any = map
+            .entry(std::any::TypeId::of::<T>())
+            .or_insert_with(|| Arc::new(init()))
+            .clone();
+        any.downcast::<T>().expect("type de service cohérent")
+    }
+
+    pub fn db_handle(&self) -> Arc<Db> {
+        self.db.clone()
     }
 
     /// Catalogue d'apps (activées) et catégories globales.
