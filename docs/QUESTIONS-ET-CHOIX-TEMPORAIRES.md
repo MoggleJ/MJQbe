@@ -142,7 +142,8 @@
 ## Sauvegarde de la base (#34)
 
 - **C-BAK-1** : seules les fonctions `Db::backup_to` / `Db::restore_from` sont livrées, avec leurs tests. **Aucune route API** tant que #14 et #19 (session admin) n'existent pas : restaurer une base sans contrôle d'accès serait dangereux.
-- **Q-BAK-1** : l'écran admin « Exporter / Importer » et l'essai sur un Pi propre attendent #19 et #31. Faut-il chiffrer le fichier de sauvegarde (il contient les empreintes de mots de passe) ? Par défaut : non, mais l'admin sera averti de le garder en lieu sûr.
+- **D-BAK-1 (décidé par Jade, 19/12)** : la sauvegarde est **chiffrée** par mot de passe (Argon2id + ChaCha20-Poly1305, 8 caractères minimum). Fait dans la PR de `feat/sauvegarde-chiffree`.
+- **Q-BAK-2** : l'écran admin Exporter / Importer et l'essai sur un Pi propre attendent #19 (écran) et #31 (paquet). Si le mot de passe est perdu, la sauvegarde est irrécupérable : le dire clairement dans l'écran.
 
 
 ## PKI personnelle et TLS mutuel (`docs/securite-pki.md`, #44 à #49)

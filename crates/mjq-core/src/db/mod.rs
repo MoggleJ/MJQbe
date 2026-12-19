@@ -4,6 +4,7 @@
 //! sont des fichiers `.sql` embarqués dans le binaire (`migrations/`).
 
 mod backup;
+mod backup_crypto;
 mod seed;
 
 use std::path::Path;
@@ -11,6 +12,7 @@ use std::sync::{Mutex, MutexGuard};
 
 use rusqlite::Connection;
 
+pub use backup_crypto::MIN_PASSPHRASE_CHARS;
 pub use seed::seed_sample_catalog;
 
 /// Migrations dans l'ordre. Ne jamais modifier une migration publiée : en

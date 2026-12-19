@@ -83,12 +83,12 @@ fn check_backup(source: &Connection) -> DbResult<()> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use crate::db::seed_sample_catalog;
 
     /// Contenu complet de la base : toutes les tables, lignes triées.
-    fn dump(db: &Db) -> Vec<String> {
+    pub(in crate::db) fn dump(db: &Db) -> Vec<String> {
         let conn = db.conn();
         let mut tables: Vec<String> = conn
             .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
@@ -121,7 +121,7 @@ mod tests {
         out
     }
 
-    fn populate(db: &Db) {
+    pub(in crate::db) fn populate(db: &Db) {
         seed_sample_catalog(&db.conn()).unwrap();
         let conn = db.conn();
         conn.execute_batch(
@@ -133,7 +133,7 @@ mod tests {
         .unwrap();
     }
 
-    fn temp_file(name: &str) -> std::path::PathBuf {
+    pub(in crate::db) fn temp_file(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("mjq-backup-{}-{name}", std::process::id()));
         let _ = std::fs::remove_file(&dir);
         dir
