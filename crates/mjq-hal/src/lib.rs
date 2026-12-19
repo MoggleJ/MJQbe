@@ -21,6 +21,7 @@ pub mod ir;
 pub mod linux;
 pub mod mock;
 pub mod network;
+pub mod ps4;
 
 pub use ir::IrInput;
 pub use network::NetworkInfo;
@@ -195,6 +196,7 @@ pub struct Hal {
     ir: Arc<dyn IrInput>,
     network: Box<dyn NetworkInfo>,
     processes: Box<dyn ProcessRunner>,
+    ps4: Box<dyn ps4::Ps4Discovery>,
 }
 
 impl Hal {
@@ -216,12 +218,17 @@ impl Hal {
             ),
             HalKind::Linux => (Arc::new(linux::LinuxIr), Box::new(linux::LinuxNetwork)),
         };
+        let ps4: Box<dyn ps4::Ps4Discovery> = match kind {
+            HalKind::Mock => Box::new(ps4::MockPs4Discovery::sample()),
+            HalKind::Linux => Box::new(ps4::UdpPs4Discovery::new()),
+        };
         Self {
             kind,
             system,
             ir,
             network,
             processes,
+            ps4,
         }
     }
 
@@ -239,7 +246,19 @@ impl Hal {
             ir,
             network,
             processes,
+            ps4: Box::new(ps4::MockPs4Discovery::default()),
         }
+    }
+
+    /// Découverte des PS4 (lecture seule).
+    pub fn ps4(&self) -> &dyn ps4::Ps4Discovery {
+        self.ps4.as_ref()
+    }
+
+    /// Remplace la découverte PS4 (tests).
+    pub fn with_ps4(mut self, ps4: Box<dyn ps4::Ps4Discovery>) -> Self {
+        self.ps4 = ps4;
+        self
     }
 
     /// Remplace le lanceur de processus (tests).

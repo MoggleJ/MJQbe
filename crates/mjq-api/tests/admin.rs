@@ -393,3 +393,13 @@ async fn supervision_health_is_admin_only() {
     assert_eq!(r.json()["level"], "ok");
     assert_eq!(r.json()["services"][0]["name"], "mjqbe");
 }
+
+#[tokio::test]
+async fn local_and_lan_routers_share_one_hub() {
+    let dir = std::env::temp_dir().join(format!("mjqbe-shared-{}", std::process::id()));
+    let core = Arc::new(Core::with_data_dir(Hal::new(HalKind::Mock), dir));
+    let a = mjq_api::shared_hub(&core);
+    let b = mjq_api::shared_hub(&core);
+    assert!(Arc::ptr_eq(&a, &b));
+    let _ = mjq_api::router(core);
+}

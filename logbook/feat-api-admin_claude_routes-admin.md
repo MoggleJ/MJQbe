@@ -15,3 +15,7 @@
 - `Core` garde sa base dans un `Arc<Db>` (`Core::db_handle()`) : les services comptes/admin partagent la même base que le catalogue (plus de base séparée dans `Hub`). `Hub::new(core, clock, secure)`.
 - `mjq-api/src/lib.rs` : routes de dev (télécommande, réseau, assistant, catalogue) conservées telles quelles ; leurs gestionnaires lisent le cœur via `hub.core`. CORS : ajout de PUT/DELETE, de l'en-tête `x-mjq-csrf` et des identifiants (cookie de session) pour l'origine locale. La santé de supervision n'est plus publique (TODO du fil supervision résolu).
 - `cargo test -p mjq-api -p mjq-core` : OK (71 + 5 + 10).
+
+## Fusion de dev, 2e passe (2026-12-19)
+- Dev a reçu la PKI/TLS (`mjq-api/src/lan.rs`, `mjq-pki`) et l'état PS4 (`GET /api/v1/devices`). Résolution : route `/devices` conservée (son gestionnaire lit le cœur via `hub.core`) ; `Cargo.toml` de `mjq-api` : fusion des deux jeux de dépendances ; `Cargo.lock` de dev puis régénéré.
+- Point d'attention (fil PKI/TLS) : `lan::start` appelle `crate::router(core)` ; j'ai donc ajouté `Core::service` et `mjq_api::shared_hub(&core)` pour que l'écoute locale et l'écoute LAN partagent **un seul** Hub (sessions, réauth admin, code d'association Majordome). Test `local_and_lan_routers_share_one_hub`.

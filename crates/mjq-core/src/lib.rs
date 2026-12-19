@@ -10,6 +10,7 @@ pub mod catalog;
 pub mod catalog_admin;
 pub mod clock;
 pub mod db;
+pub mod devices;
 pub mod feature;
 pub mod features;
 pub mod store;
@@ -38,6 +39,10 @@ pub struct AppInfo {
 
 /// État partagé du cœur.
 pub struct Core {
+    /// Services partagés créés à la demande (voir [`Core::service`]).
+    services: std::sync::Mutex<
+        std::collections::HashMap<std::any::TypeId, Arc<dyn std::any::Any + Send + Sync>>,
+    >,
     hal: Hal,
     features: FeatureRegistry,
     db: Arc<Db>,
@@ -109,6 +114,7 @@ impl Core {
         let remote = features::remote::RemoteService::new(hal.ir(), &data_dir);
         let store = store::Store::open(data_dir);
         Self {
+            services: Default::default(),
             hal,
             features,
             db: Arc::new(db),
@@ -131,6 +137,18 @@ impl Core {
     }
 
     /// Poignée partagée sur la base (services de comptes, admin, Majordome).
+    /// Service partagé unique par type `T`, créé au premier appel. Sert aux
+    /// couches qui vivent au-dessus du cœur (l'API garde ainsi un seul état
+    /// pour l'écoute locale et l'écoute LAN).
+    pub fn service<T: Send + Sync + 'static>(&self, init: impl FnOnce() -> T) -> Arc<T> {
+        let mut map = self.services.lock().unwrap_or_else(|e| e.into_inner());
+        let any = map
+            .entry(std::any::TypeId::of::<T>())
+            .or_insert_with(|| Arc::new(init()))
+            .clone();
+        any.downcast::<T>().expect("type de service cohérent")
+    }
+
     pub fn db_handle(&self) -> Arc<Db> {
         self.db.clone()
     }
@@ -149,6 +167,21 @@ impl Core {
         Ok(features::supervision::evaluate(
             &self.hal.system().health()?,
         ))
+    }
+
+    /// PS4 trouvées sur le réseau, avec l'état de leur mise à jour système.
+    /// Bloque environ une seconde (écoute des réponses) : à appeler hors du
+    /// fil asynchrone.
+    pub fn ps4_status(&self) -> Result<Vec<devices::Ps4Status>, mjq_hal::HalError> {
+        let latest = devices::LatestVersion::embedded();
+        let now = devices::now_secs();
+        Ok(self
+            .hal
+            .ps4()
+            .discover()?
+            .iter()
+            .map(|reading| devices::evaluate(reading, &latest, now))
+            .collect())
     }
 
     /// Fonctionnalités visibles. Jalon M0 : aucun serveur, Majordome ni PS4
