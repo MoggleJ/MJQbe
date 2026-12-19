@@ -1,8 +1,10 @@
 //! API HTTP de MJQbe (`/api/v1`).
 //!
-//! Jalon M0 : seulement le routeur et `GET /api/v1/health`. Le serveur n'est
-//! pas encore démarré par l'application : l'écoute sur 127.0.0.1 et le LAN,
-//! les sessions et l'API Majordome arrivent avec l'issue #14.
+//! Routeur (`GET /api/v1/health`, `/api/v1/features`) et écoute réseau
+//! [`lan`] : HTTPS seulement, TLS mutuel avec la PKI de `mjq-pki` (#45, #46).
+//! Les sessions et l'API Majordome arrivent avec #14 et #25.
+
+pub mod lan;
 
 pub mod admin;
 pub mod auth;
@@ -22,6 +24,7 @@ use axum::{
 };
 use mjq_core::catalog::Catalog;
 use mjq_core::clock::Clock;
+use mjq_core::devices::Ps4Status;
 use mjq_core::feature::{FeatureManifest, Permission};
 use mjq_core::features::remote::{Action, RemoteError, RemoteStatus, SessionView};
 use mjq_core::{AppInfo, Core};
@@ -92,7 +95,14 @@ async fn cors(req: Request<Body>, next: Next) -> Response {
 
 /// Construit le routeur de l'API (cœur + comptes, sur la base du cœur).
 pub fn router(core: Arc<Core>) -> Router {
-    router_with(Hub::new(core, Clock::system(), false))
+    router_with(shared_hub(&core))
+}
+
+/// Le [`Hub`] unique du cœur : l'écoute locale et l'écoute LAN partagent les
+/// mêmes sessions, la même réauthentification admin et le même code
+/// d'association du Majordome.
+pub fn shared_hub(core: &Arc<Core>) -> Arc<Hub> {
+    (*core.service(|| Hub::new(core.clone(), Clock::system(), false))).clone()
 }
 
 /// Construit le routeur de l'API sur un [`Hub`] (cœur + services SQLite).
@@ -108,11 +118,29 @@ pub fn router_with(hub: Arc<Hub>) -> Router {
         .route("/api/v1/network", get(network))
         .route("/api/v1/wizard", get(wizard_get).post(wizard_set))
         .route("/api/v1/catalog", get(catalog))
+        .route("/api/v1/devices", get(devices))
         .merge(auth::routes())
         .merge(admin::routes(hub.clone()))
         .merge(majordome::routes(hub.clone()))
         .layer(middleware::from_fn(cors))
         .with_state(hub)
+}
+
+/// Appareils du réseau (PS4, lecture seule). La découverte attend les
+/// réponses environ une seconde : elle tourne hors du fil asynchrone.
+async fn devices(State(hub): State<Arc<Hub>>) -> Result<Json<Devices>, StatusCode> {
+    let core = hub.core.clone();
+    let ps4 = tokio::task::spawn_blocking(move || core.ps4_status())
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+    Ok(Json(Devices { ps4 }))
+}
+
+/// Réponse de `GET /api/v1/devices`.
+#[derive(Serialize)]
+struct Devices {
+    ps4: Vec<Ps4Status>,
 }
 
 /// Une fonctionnalité qui expose des routes les ajoute ici, dans son propre
@@ -374,5 +402,21 @@ mod tests {
         assert_eq!(json["apps"][0]["id"], "netflix");
         assert_eq!(json["apps"][0]["logo"]["kind"], "brand");
         assert_eq!(json["categories"][0]["id"], "streaming");
+    }
+
+    #[tokio::test]
+    async fn devices_lists_ps4_with_update_badge() {
+        let core = Arc::new(Core::new(Hal::new(HalKind::Mock)));
+        let response = router(core)
+            .oneshot(Request::get("/api/v1/devices").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = to_bytes(response.into_body(), 8192).await.unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        let ps4 = &json["ps4"][0];
+        assert_eq!(ps4["power"], "standby");
+        assert_eq!(ps4["update"], "update_available");
+        assert_eq!(ps4["level"], "warn");
     }
 }

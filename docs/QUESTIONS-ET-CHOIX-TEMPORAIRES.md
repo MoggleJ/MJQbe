@@ -29,6 +29,9 @@
 | R-C4 | Touches obligatoires pour naviguer : haut, bas, gauche, droite, OK, retour. Accueil et volume facultatifs (OK les passe). | Évite de bloquer l'apprentissage sur une télécommande sans touche Accueil. | #22 |
 | R-C5 | Réglage annulé et keymap rétablie si l'interface ne demande plus l'état pendant 15 s. | La télécommande ne doit jamais rester muette après un plantage de l'UI. | #22 |
 | R-C6 | Page de réglage de la télécommande ajoutée comme fonctionnalité `remote` du menu, en attendant Paramètres (#18). | #18 n'est pas encore fait ; la page sera déplacée en section de Paramètres. | #22 |
+| R-C7 | Assistant : étapes Serveur, Majordome (association) et Compte administrateur affichent une information et se passent. | Leurs backends arrivent avec M5 et #12 ; l'assistant est utilisable dès maintenant. | #23 |
+| R-C8 | Si le cœur ne répond pas au démarrage, le hub ouvre MJTV sans assistant. | Le hub ne doit jamais être bloqué par l'assistant. | #23 |
+| R-C9 | Bouton « Relancer l'assistant » dans la page Télécommande, sans contrôle de rôle. | Réservé à l'admin quand les comptes existeront (#12, #19). | #23 |
 | CAT-C1 | Ordre des apps du catalogue = ordre d'insertion (pas de colonne `position` dans `apps`) ; ids du seed en français (`navigateur`, `meteo`, `parametres`). | Modèle de #53 conservé ; l'admin (#19) ajoutera un ordre si besoin. | #6 |
 
 
@@ -123,3 +126,39 @@
 | CA12 | Majordome « injoignable » (rouge) = aucun appel depuis 15 minutes. | Le hub ne sonde pas le Majordome : c'est lui qui appelle. |
 | CA13 | Un seul code d'association actif à la fois, en mémoire (perdu au redémarrage), usage unique. | Simple et sûr. |
 | Q4 | `POST /majordome/media/play|pause` : l'état « lecture » est supposé (pas de retour de l'app). Acceptable ? | Pas de lecteur contrôlable via `uinput`. |
+
+## PS4 (#29)
+
+- **Q-PS4-1** : peux-tu tester sur ta vraie PS4 ? Depuis la branche, avec `MJQ_HAL=linux`, la route `/api/v1/devices` doit montrer son nom, son état, le jeu en cours et sa version système. Le critère « une vraie PS4 est trouvée » ne peut pas être vérifié sans elle.
+- **C-PS4-1** : dernière version système connue = valeur embarquée **14.04** (3/12/2026, `docs/13`). Choix temporaire : la lecture de la liste de mise à jour de Sony n'est pas faite (adresse non documentée pour la France).
+- **C-PS4-2** : toute PS4 trouvée est affichée ; l'enregistrement par `host-id` (Paramètres › Appareils) et le rouge « introuvable » viendront avec #18/#19.
+- **C-PS4-3** : le branchement dans la zone « Connecté » du menu reste à faire par le fil du menu (`lib/ps4/toStatusItem` fourni).
+
+
+| R-C7 | Assistant : étapes Serveur, Majordome (association) et Compte administrateur affichent une information et se passent. | Leurs backends arrivent avec M5 et #12 ; l'assistant est utilisable dès maintenant. | #23 |
+| R-C8 | Si le cœur ne répond pas au démarrage, le hub ouvre MJTV sans assistant. | Le hub ne doit jamais être bloqué par l'assistant. | #23 |
+| R-C9 | Bouton « Relancer l'assistant » dans la page Télécommande, sans contrôle de rôle. | Réservé à l'admin quand les comptes existeront (#12, #19). | #23 |
+
+## PKI personnelle et TLS mutuel (`docs/securite-pki.md`, #44 à #49)
+
+| # | Choix temporaire ou question | Réf. |
+|---|---|---|
+| P-C1 | Clé racine chiffrée par une phrase de secours (papier) ; clé de l'AC intermédiaire lisible par l'utilisateur `mjqbe` seul (0600) pour des renouvellements sans intervention. | #45 |
+| P-C2 | Durées : racine 20 ans, intermédiaire 10 ans, hub 90 jours (renouvelé à 30 jours), client 1 an (2 ans max), CRL 14 jours. | #45 |
+| P-C3 | Premier démarrage : phrase de secours et premier certificat admin (`admin.p12` + mot de passe) écrits dans `premier-demarrage/` en attendant l'assistant (#23). | #45 #49 |
+| P-C4 | En attendant les comptes (#12), seul le compte « admin » est administrateur ; l'API des certificats accepte n'importe quel nom de compte. | #47 #12 |
+| P-C5 | Un seul port HTTPS (8443). Certificat client demandé mais non obligatoire à la poignée de main, exigé par la garde HTTP (sinon l'enrôlement par lien serait impossible). | #46 |
+| P-C6 | Écran du hub (127.0.0.1) en TLS sans certificat client ; ses droits viendront de la session (#14). | #46 #14 |
+| P-C7 | ECDSA P-256 et `ring` (léger, sans C++) ; pas de post-quantique pour l'instant. | #45 |
+| P-C8 | En-tête `X-MJQ-CSRF` exigé sur toute requête qui modifie. | #46 |
+| P-C9 | Majordome : épinglage de l'AC et non du certificat du hub. | #48 |
+| P-C10 | **Exception provisoire à « HTTPS seulement »** : l'API en clair sur 127.0.0.1 (`mjq_api::serve`, ajoutée par le fil de la télécommande IR) reste, car la fenêtre n'a pas encore de moyen d'approuver l'AC MJQbe. Elle n'écoute que la boucle locale, jamais le réseau. À remplacer par la session locale (#14) ou l'IPC Tauri. | #14 #46 |
+| P-Q1 | Phrase de secours sur papier suffit-elle, ou préférez-vous la clé racine sur une clé USB hors du hub ? | #45 |
+| P-Q2 | L'écran de la TV peut-il créer des certificats sans certificat (admin local), ou seulement via l'assistant ? | #49 |
+| P-Q3 | Navigateurs et appareils à tester en priorité pour le guide d'import (Firefox, Chrome, iPhone, Android) ? | #44 |
+| P-Q4 | Maquette de l'écran « Certificats » à valider avant le code (#49). | #49 |
+
+| # | Question / suite (comptes, admin, Majordome) | Réf. |
+|---|---|---|
+| Q5 | Le fil PKI/TLS doit (1) appeler `shared_hub(&core).set_cert_sha256(…)` avec l'empreinte du certificat du hub pour l'association du Majordome, (2) remplacer `StaticDirectory` (admin « premier compte ») par les vrais comptes (`Accounts`), (3) décider si `/api/v1/auth/pin` reste limité à 127.0.0.1 (CA6). | #24 #45 #46 |
+| Q6 | Le GitGuardian signale un « mot de passe générique » dans l'historique des tests de `accounts.rs` (faux positif, valeurs de test). À marquer « faux positif » dans le tableau de bord GitGuardian ; je n'ai pas réécrit l'historique. | #63 |

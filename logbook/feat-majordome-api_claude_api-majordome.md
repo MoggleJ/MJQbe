@@ -8,3 +8,7 @@
 
 ## Fusion de dev et de la branche admin (2026-12-18)
 - Conflits dans `mjq-core/src/lib.rs` (modules `majordome` et `store` : les deux gardés), `mjq-api/src/lib.rs` et `state.rs` (version de la branche admin reprise, puis ajout du Majordome : `Hub::with_control`, champs `majordome`, `control`, `cert_sha256`). `control.rs` utilise `catalog_admin::App` (renommage du module d'admin pour éviter la collision avec le module `catalog` du fil catalogue). Tests : 78 + 5 + 10 + 7 OK.
+
+## Fusion de dev, 2e passe (2026-12-19)
+- Dev contient maintenant mes comptes et mes routes admin, la PKI/TLS (`lan.rs`) et l'état PS4. Seul conflit réel : `QUESTIONS-ET-CHOIX-TEMPORAIRES.md` (ajouts des deux côtés, gardés). Tests : 84 + 11 + 7 + 7 OK.
+- Suite pour le fil PKI/TLS (voir Q5 dans le fichier des questions) : renseigner `Hub::set_cert_sha256` avec l'empreinte du certificat du hub, et remplacer `StaticDirectory` par les vrais comptes admin.

@@ -98,5 +98,94 @@
       "required": "This key is required to navigate.",
       "error": "Error: {message}"
     }
+  },
+  "wizard": {
+    "steps": "Setup steps",
+    "back": "Back",
+    "next": "Next",
+    "next_or_skip": "Next or skip",
+    "finish": "Get started",
+    "relaunch": "Run the first-start wizard again",
+    "steps_names": {
+      "language": "Language",
+      "network": "Network",
+      "remote": "Remote",
+      "server": "Home server",
+      "majordome": "Majordome",
+      "admin": "Admin account",
+      "theme": "Theme",
+      "done": "Done"
+    },
+    "language": {
+      "title": "Welcome",
+      "hint": "Choose the language of MJQbe. You can change it later."
+    },
+    "network": {
+      "title": "Network",
+      "loading": "Looking for connections…",
+      "none": "No connection detected. MJQbe works without internet.",
+      "hint": "An Ethernet cable is recommended. MJQbe does not need internet to work.",
+      "up": "Connected",
+      "down": "Not connected",
+      "kind": {
+        "ethernet": "Ethernet",
+        "wifi": "Wi-Fi"
+      }
+    },
+    "remote": {
+      "title": "Remote",
+      "later": "You can redo this setting in Settings › Remote."
+    },
+    "server": {
+      "title": "Home server (optional)",
+      "text": "A home server adds storage and your personal apps. MJQbe works perfectly without one.",
+      "later": "No server is searched for yet. Skip this step: you can add one later."
+    },
+    "majordome": {
+      "title": "Voice assistant",
+      "question": "Set up a Majordome?",
+      "yes": "Yes",
+      "no": "No",
+      "pairing_soon": "Pairing with a 6-digit code is coming soon. Go to the next step: you can pair it later in Settings.",
+      "other_question": "Another voice assistant (Alexa, etc.)?",
+      "other_v2": "These assistants will come in a later version. Go to the next step."
+    },
+    "admin": {
+      "title": "Admin account",
+      "text": "Accounts (name and PIN code) are coming soon.",
+      "later": "For now MJQbe starts without an account. Skip this step."
+    },
+    "theme": {
+      "title": "Theme",
+      "hint": "Pick the colours. All 10 themes stay available in Appearance."
+    },
+    "done": {
+      "title": "Done",
+      "text": "All set!",
+      "hint": "You can run this wizard again later.",
+      "error": "Could not save. Try again."
+    }
+  },
+  "ps4": {
+    "title": "PS4",
+    "unknown": "unknown",
+    "installed": "Installed system version",
+    "latest": "Latest known version",
+    "checked": "Last check",
+    "minutes_ago": "{minutes} min ago",
+    "running": "Running: {name}",
+    "power": {
+      "on": "On",
+      "standby": "Rest mode"
+    },
+    "source": {
+      "embedded": "shipped with MJQbe",
+      "admin": "set by the admin"
+    },
+    "update": {
+      "up_to_date": "System up to date",
+      "update_available": "System update available",
+      "unknown": "Version cannot be checked"
+    }
   }
 }

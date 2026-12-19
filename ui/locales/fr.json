@@ -98,5 +98,94 @@
       "required": "Cette touche est indispensable pour naviguer.",
       "error": "Erreur : {message}"
     }
+  },
+  "wizard": {
+    "steps": "Étapes de l'assistant",
+    "back": "Retour",
+    "next": "Suivant",
+    "next_or_skip": "Suivant ou passer",
+    "finish": "Commencer",
+    "relaunch": "Relancer l'assistant de premier démarrage",
+    "steps_names": {
+      "language": "Langue",
+      "network": "Réseau",
+      "remote": "Télécommande",
+      "server": "Serveur maison",
+      "majordome": "Majordome",
+      "admin": "Compte administrateur",
+      "theme": "Thème",
+      "done": "Terminé"
+    },
+    "language": {
+      "title": "Bienvenue",
+      "hint": "Choisissez la langue de MJQbe. Vous pourrez la changer plus tard."
+    },
+    "network": {
+      "title": "Réseau",
+      "loading": "Recherche des connexions…",
+      "none": "Aucune connexion détectée. MJQbe fonctionne sans internet.",
+      "hint": "Le câble Ethernet est recommandé. MJQbe n'a pas besoin d'internet pour fonctionner.",
+      "up": "Connecté",
+      "down": "Non connecté",
+      "kind": {
+        "ethernet": "Ethernet",
+        "wifi": "Wi-Fi"
+      }
+    },
+    "remote": {
+      "title": "Télécommande",
+      "later": "Vous pourrez refaire ce réglage dans Paramètres › Télécommande."
+    },
+    "server": {
+      "title": "Serveur maison (facultatif)",
+      "text": "Un serveur maison ajoute du stockage et vos applications personnelles. MJQbe fonctionne très bien sans lui.",
+      "later": "Aucun serveur n'est cherché pour l'instant. Passez cette étape : vous pourrez en ajouter un plus tard."
+    },
+    "majordome": {
+      "title": "Assistant vocal",
+      "question": "Configurer un Majordome ?",
+      "yes": "Oui",
+      "no": "Non",
+      "pairing_soon": "L'association avec un code à 6 chiffres arrive bientôt. Passez à l'étape suivante : vous pourrez l'associer plus tard dans Paramètres.",
+      "other_question": "Un autre assistant vocal (Alexa, etc.) ?",
+      "other_v2": "Ces assistants arriveront dans une prochaine version. Passez à l'étape suivante."
+    },
+    "admin": {
+      "title": "Compte administrateur",
+      "text": "Les comptes (nom et code PIN) arrivent bientôt.",
+      "later": "Pour l'instant MJQbe démarre sans compte. Passez cette étape."
+    },
+    "theme": {
+      "title": "Thème",
+      "hint": "Choisissez les couleurs. Les 10 thèmes restent disponibles dans Apparence."
+    },
+    "done": {
+      "title": "Terminé",
+      "text": "Tout est prêt !",
+      "hint": "Vous pouvez relancer cet assistant plus tard.",
+      "error": "Impossible d'enregistrer. Réessayez."
+    }
+  },
+  "ps4": {
+    "title": "PS4",
+    "unknown": "inconnue",
+    "installed": "Version système installée",
+    "latest": "Dernière version connue",
+    "checked": "Dernière vérification",
+    "minutes_ago": "il y a {minutes} min",
+    "running": "En cours : {name}",
+    "power": {
+      "on": "Allumée",
+      "standby": "En veille"
+    },
+    "source": {
+      "embedded": "livrée avec MJQbe",
+      "admin": "saisie par l'admin"
+    },
+    "update": {
+      "up_to_date": "Système à jour",
+      "update_available": "Mise à jour système disponible",
+      "unknown": "Version non vérifiable"
+    }
   }
 }

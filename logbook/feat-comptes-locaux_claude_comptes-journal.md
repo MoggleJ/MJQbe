@@ -12,3 +12,4 @@
 
 ## Fusion de dev (2026-12-18)
 - Conflit dans `crates/mjq-core/src/lib.rs` : le fil catalogue (`feat-sqlite-catalogue`) a ajouté `pub mod catalog` ; conservé tel quel avec mes modules `accounts`, `activity`, `clock`. `Cargo.lock` : version de dev puis régénérée avec mes dépendances (argon2, sha2). `cargo test -p mjq-core` : 65 OK.
+- Fusion de dev (assistant de premier démarrage) : seul conflit = QUESTIONS-ET-CHOIX-TEMPORAIRES.md (ajouts des deux côtés, gardés).
