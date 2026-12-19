@@ -100,6 +100,17 @@
 | MJ-Q2 | Le hub a-t-il une prise dédiée libre, ou reste-t-il alimenté en continu ? | — |
 | MJ-Q3 | Saisie du code à 6 chiffres : écran du BOX-3 ou voix ? | #24 |
 
+## Fil « comptes, admin, API Majordome » (décembre 2026)
+
+| # | Choix temporaire | Pourquoi |
+|---|---|---|
+| CA0 | SQLite via `rusqlite` (SQLite embarqué), une seule connexion protégée par un verrou. | Léger pour le Pi 4 2 Go, aucune dépendance système. |
+| CA1 | Argon2id à 19 Mio / 2 passes (mot de passe et PIN). | Compromis sécurité / temps de réponse sur le Pi 4. À mesurer avec #33. |
+| CA2 | Blocage du PIN : 5 min, doublé à chaque récidive, plafond 24 h ; remis à zéro par un admin ou une connexion réussie. | `docs/07` donne la règle, pas le plafond. |
+| CA3 | Un profil admin sans PIN ne s'ouvre jamais à la TV ; le mode admin redemande le mot de passe. | Sécurité (docs/07). |
+| CA4 | Jetons de session et Majordome : 256 bits aléatoires, stockés en SHA-256 (pas Argon2). | Jetons déjà aléatoires ; recherche indexée. |
+| CA5 | Les logos embarqués (#6) restent dans l'interface (PR #50). | Éviter deux fils sur les mêmes fichiers. |
+
 ## PS4 (#29)
 
 - **Q-PS4-1** : peux-tu tester sur ta vraie PS4 ? Depuis la branche, avec `MJQ_HAL=linux`, la route `/api/v1/devices` doit montrer son nom, son état, le jeu en cours et sa version système. Le critère « une vraie PS4 est trouvée » ne peut pas être vérifié sans elle.
