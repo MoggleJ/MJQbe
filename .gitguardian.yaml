@@ -1,0 +1,10 @@
+# Configuration GitGuardian / ggshield.
+# Les « secrets » détectés dans ce dépôt sont des valeurs factices de tests.
+# Ne JAMAIS ajouter ici un vrai secret : il faut le révoquer.
+version: 2
+secret:
+  ignored_paths:
+    - "crates/**/tests/**"
+    - "docs/**"
+    - "logbook/**"
+    - "**/*.md"
