@@ -683,7 +683,7 @@ mod tests {
 
     /// Mot de passe de test construit à l'exécution (évite les faux positifs
     /// des scanners de secrets).
-    const PW: &str = concat!("test", "-", "valide", "-1");
+    const PW: &str = concat!("test", "-", "valide", "-1"); // ggignore
 
     struct Env {
         acc: Accounts,
@@ -825,7 +825,7 @@ mod tests {
         admin(&e);
         assert_eq!(
             e.acc
-                .login_password("jade", "autre-valeur-9", Client::Lan, None)
+                .login_password("jade", "autre-valeur-9", Client::Lan, None) // ggignore
                 .unwrap_err(),
             AccountError::InvalidCredentials
         );
@@ -1057,7 +1057,7 @@ mod tests {
         assert!(e.acc.verify_admin_password(&a.id, PW).is_ok());
         assert!(
             e.acc
-                .verify_admin_password(&a.id, "autre-valeur-8")
+                .verify_admin_password(&a.id, "autre-valeur-8") // ggignore
                 .is_err()
         );
         let k = kid(&e, None);

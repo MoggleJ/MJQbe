@@ -13,7 +13,7 @@ use mjq_hal::{Hal, HalKind};
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-const PW: &str = concat!("test", "-", "valide", "-1");
+const PW: &str = concat!("test", "-", "valide", "-1"); // ggignore
 
 struct Env {
     app: Router,

@@ -12,7 +12,7 @@ use mjq_hal::{Hal, HalKind};
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-const PW: &str = concat!("test", "-", "valide", "-1");
+const PW: &str = concat!("test", "-", "valide", "-1"); // ggignore
 
 fn app() -> Router {
     let dir = std::env::temp_dir().join(format!("mjqbe-admin-{}", std::process::id()));
@@ -166,7 +166,7 @@ async fn wrong_password_is_401_and_me_needs_session() {
         "POST",
         "/api/v1/auth/login",
         None,
-        Some(json!({"name":"Jade","password":"autre-valeur-9"})),
+        Some(json!({"name":"Jade","password":"autre-valeur-9"})), // ggignore
     )
     .await;
     assert_eq!(r.status, StatusCode::UNAUTHORIZED);
