@@ -3,6 +3,7 @@
 //! La version du schéma est stockée dans `PRAGMA user_version`. Les migrations
 //! sont des fichiers `.sql` embarqués dans le binaire (`migrations/`).
 
+mod backup;
 mod seed;
 
 use std::path::Path;
@@ -27,6 +28,10 @@ pub enum DbError {
     Io(std::io::Error),
     #[error("la base est plus récente que cette version de MJQbe (schéma {found}, connu {known})")]
     TooNew { found: usize, known: usize },
+    #[error("fichier de sauvegarde refusé : {0}")]
+    InvalidBackup(String),
+    #[error("le fichier de sauvegarde existe déjà : {0}")]
+    BackupExists(String),
 }
 
 pub type DbResult<T> = Result<T, DbError>;
