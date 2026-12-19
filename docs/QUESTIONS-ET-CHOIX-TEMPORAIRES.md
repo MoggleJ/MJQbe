@@ -119,6 +119,14 @@
 | CA9 | `POST /setup/admin` crée le premier admin, refusé dès qu'un compte existe. | Assistant de premier démarrage (#23). |
 | Q3 | Faut-il limiter le débit des essais de mot de passe sur le LAN (en plus du journal) ? | Seul le PIN est bloqué pour l'instant. |
 
+| # | Choix temporaire (Majordome) | Pourquoi |
+|---|---|---|
+| CA10 | Association, jetons par client, liste fermée, 429 à 10 req/s, journal : faits. **Annonce mDNS et certificat TLS** (reste de #24) : pas dans cette PR, ils relèvent du fil PKI/TLS (`set_cert_sha256` reçoit l'empreinte) et de l'écoute LAN (#14). | Ne pas dupliquer le travail TLS. |
+| CA11 | Le pilote d'affichage est un trait `HubControl` ; version en mémoire en attendant le lanceur (#9) et l'injection `uinput`. | Permet de tester l'API sans matériel. |
+| CA12 | Majordome « injoignable » (rouge) = aucun appel depuis 15 minutes. | Le hub ne sonde pas le Majordome : c'est lui qui appelle. |
+| CA13 | Un seul code d'association actif à la fois, en mémoire (perdu au redémarrage), usage unique. | Simple et sûr. |
+| Q4 | `POST /majordome/media/play|pause` : l'état « lecture » est supposé (pas de retour de l'app). Acceptable ? | Pas de lecteur contrôlable via `uinput`. |
+
 ## PS4 (#29)
 
 - **Q-PS4-1** : peux-tu tester sur ta vraie PS4 ? Depuis la branche, avec `MJQ_HAL=linux`, la route `/api/v1/devices` doit montrer son nom, son état, le jeu en cours et sa version système. Le critère « une vraie PS4 est trouvée » ne peut pas être vérifié sans elle.
@@ -149,3 +157,8 @@
 | P-Q2 | L'écran de la TV peut-il créer des certificats sans certificat (admin local), ou seulement via l'assistant ? | #49 |
 | P-Q3 | Navigateurs et appareils à tester en priorité pour le guide d'import (Firefox, Chrome, iPhone, Android) ? | #44 |
 | P-Q4 | Maquette de l'écran « Certificats » à valider avant le code (#49). | #49 |
+
+| # | Question / suite (comptes, admin, Majordome) | Réf. |
+|---|---|---|
+| Q5 | Le fil PKI/TLS doit (1) appeler `shared_hub(&core).set_cert_sha256(…)` avec l'empreinte du certificat du hub pour l'association du Majordome, (2) remplacer `StaticDirectory` (admin « premier compte ») par les vrais comptes (`Accounts`), (3) décider si `/api/v1/auth/pin` reste limité à 127.0.0.1 (CA6). | #24 #45 #46 |
+| Q6 | Le GitGuardian signale un « mot de passe générique » dans l'historique des tests de `accounts.rs` (faux positif, valeurs de test). À marquer « faux positif » dans le tableau de bord GitGuardian ; je n'ai pas réécrit l'historique. | #63 |

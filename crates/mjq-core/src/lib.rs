@@ -9,10 +9,12 @@ pub mod activity;
 pub mod catalog;
 pub mod catalog_admin;
 pub mod clock;
+pub mod control;
 pub mod db;
 pub mod devices;
 pub mod feature;
 pub mod features;
+pub mod majordome;
 pub mod store;
 
 use std::path::{Path, PathBuf};
